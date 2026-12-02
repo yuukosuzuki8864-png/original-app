@@ -1,0 +1,157 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// ユーザー（ER図: user）
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique @map("メールアドレス")
+  passwordHash String   @map("ハッシュ化されたパスワード")
+  createdAt    DateTime @default(now()) @map("作成日時")
+  updatedAt    DateTime @updatedAt @map("更新日時")
+
+  profile  Profile?
+  properties Property[]
+  incomes  Income[]
+  payments Payment[]
+
+  @@map("user")
+}
+
+/// プロフィール（ER図: profiles）
+model Profile {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @unique @db.Uuid
+  userName  String   @map("ユーザー名")
+  createdAt DateTime @default(now()) @map("作成日時")
+  updatedAt DateTime @updatedAt @map("更新日時")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("profiles")
+}
+
+/// 物件種別（ER図: category）
+model Category {
+  id        BigInt   @id @default(autoincrement())
+  name      String   @map("カテゴリー名")
+  createdAt DateTime @default(now()) @map("作成日時")
+  updatedAt DateTime @updatedAt @map("更新日時")
+
+  properties Property[]
+
+  @@map("category")
+}
+
+/// 構造（ER図: structure）
+model Structure {
+  id        BigInt   @id @default(autoincrement())
+  name      String   @map("構造名")
+  createdAt DateTime @default(now()) @map("作成日時")
+  updatedAt DateTime @updatedAt @map("更新日時")
+
+  properties Property[]
+
+  @@map("structure")
+}
+
+/// 物件（ER図: property）
+model Property {
+  id           BigInt   @id @default(autoincrement())
+  userId       String   @db.Uuid
+  categoryId   BigInt   @map("カテゴリーID")
+  structureId  BigInt   @map("構造ID")
+  name         String   @map("物件名")
+  address      String   @map("住所")
+  monthlyRent  Int      @map("月収")
+  roomCount    Int?     @map("部屋数")
+  postalCode   String?  @map("郵便番号")
+  area         Float?   @map("面積")
+  buildingAge  Int?     @map("築年数")
+  userName     String   @map("ユーザー名")
+  createdAt    DateTime @default(now()) @map("作成日時")
+  updatedAt    DateTime @updatedAt @map("更新日時")
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category  Category  @relation(fields: [categoryId], references: [id])
+  structure Structure @relation(fields: [structureId], references: [id])
+
+  @@index([userId])
+  @@map("property")
+}
+
+/// 収入カテゴリー（ER図: income_category）
+model IncomeCategory {
+  id        BigInt   @id @default(autoincrement())
+  name      String   @map("収入名")
+  createdAt DateTime @default(now()) @map("作成日時")
+  updatedAt DateTime @updatedAt @map("更新日時")
+
+  incomes Income[]
+
+  @@map("income_category")
+}
+
+/// 収入（ER図: income）
+model Income {
+  id               BigInt   @id @default(autoincrement())
+  userId           String   @db.Uuid
+  incomeCategoryId BigInt   @map("収入カテゴリーID")
+  amount           Int      @map("収入")
+  propertyName     String   @map("物件名")
+  targetMonth      DateTime @map("対象月") @db.Date
+  receivedAt       DateTime @map("入金日") @db.Date
+  memo             String?  @map("メモ")
+  userName         String   @map("ユーザー名")
+  createdAt        DateTime @default(now()) @map("作成日時")
+  updatedAt        DateTime @updatedAt @map("更新日時")
+
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  incomeCategory IncomeCategory @relation(fields: [incomeCategoryId], references: [id])
+
+  @@index([userId])
+  @@index([userName])
+  @@index([targetMonth])
+  @@map("income")
+}
+
+/// 支出カテゴリー（ER図: payment_category）
+model PaymentCategory {
+  id        BigInt   @id @default(autoincrement())
+  name      String   @map("収入名")
+  createdAt DateTime @default(now()) @map("作成日時")
+  updatedAt DateTime @updatedAt @map("更新日時")
+
+  payments Payment[]
+
+  @@map("payment_category")
+}
+
+/// 支出（ER図: payment）
+model Payment {
+  id                BigInt   @id @default(autoincrement())
+  userId            String   @db.Uuid
+  paymentCategoryId BigInt   @map("支出カテゴリーID")
+  amount            Int      @map("支出")
+  propertyName      String   @map("物件名")
+  targetMonth       DateTime @map("対象月") @db.Date
+  paidAt            DateTime @map("出金日") @db.Date
+  payee             String?  @map("支払先")
+  memo              String?  @map("メモ")
+  userName          String   @map("ユーザー名")
+  createdAt         DateTime @default(now()) @map("作成日時")
+  updatedAt         DateTime @updatedAt @map("更新日時")
+
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  paymentCategory PaymentCategory @relation(fields: [paymentCategoryId], references: [id])
+
+  @@index([userId])
+  @@index([userName])
+  @@index([targetMonth])
+  @@map("payment")
+}
