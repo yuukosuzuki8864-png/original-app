@@ -8,14 +8,8 @@ const withSerwist = withSerwistInit({
 });
 
 const nextConfig: NextConfig = {
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
-  },
+  /** Windows で Tailwind Oxide + Turbopack がブロックされる場合は dev/build とも `--webpack` を使用 */
+  turbopack: {},
 };
 
 export default withSerwist(nextConfig);

@@ -23,7 +23,10 @@ export function Sidebar({ pathname }: { pathname: string }) {
       </div>
       <nav className="flex flex-col gap-2.5">
         {NAV_ITEMS.map((item) => {
-          const active = pathname === item.href;
+          const active =
+            item.href === "/"
+              ? pathname === "/"
+              : pathname === item.href || pathname.startsWith(`${item.href}/`);
           const Icon = iconMap[item.icon];
           return (
             <Link

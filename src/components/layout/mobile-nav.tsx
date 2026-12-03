@@ -19,7 +19,10 @@ export function MobileNav() {
     <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-[#dce2da] bg-[#fcfdf9]/95 backdrop-blur lg:hidden">
       <ul className="mx-auto grid max-w-lg grid-cols-4 gap-1 px-2 py-2">
         {NAV_ITEMS.map((item) => {
-          const active = pathname === item.href;
+          const active =
+            item.href === "/"
+              ? pathname === "/"
+              : pathname === item.href || pathname.startsWith(`${item.href}/`);
           const Icon = iconMap[item.icon];
           return (
             <li key={item.href}>

@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { Pencil } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { formatYen } from "@/lib/format";
 import { listProperties } from "@/lib/queries/properties";
@@ -11,7 +13,7 @@ export default async function PropertiesPage() {
         breadcrumb="物件管理"
         title="物件管理"
         description="所有物件の基本情報と想定家賃を一覧で確認・管理します。"
-        action={{ href: "/properties", label: "物件を追加" }}
+        action={{ href: "/properties/new", label: "物件を追加" }}
       />
       <PropertyGrid properties={properties} />
     </div>
@@ -52,6 +54,7 @@ function PropertyTable({
             <th className="px-4 py-3 font-medium">住所</th>
             <th className="px-4 py-3 font-medium">月収</th>
             <th className="hidden px-4 py-3 font-medium md:table-cell">部屋数</th>
+            <th className="px-4 py-3 font-medium">操作</th>
           </tr>
         </thead>
         <tbody>
@@ -63,6 +66,15 @@ function PropertyTable({
               <td className="px-4 py-3">{p.address}</td>
               <td className="px-4 py-3 font-medium">{formatYen(p.monthlyRent)}</td>
               <td className="hidden px-4 py-3 md:table-cell">{p.roomCount ?? "—"}</td>
+              <td className="px-4 py-3">
+                <Link
+                  href={`/properties/${p.id}/edit`}
+                  className="inline-flex items-center gap-1 text-sm font-medium text-[#426c4c] hover:underline"
+                >
+                  <Pencil className="h-4 w-4" />
+                  編集
+                </Link>
+              </td>
             </tr>
           ))}
         </tbody>

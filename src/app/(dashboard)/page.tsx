@@ -14,7 +14,7 @@ export default async function HomePage() {
         breadcrumb="ホーム"
         title="ホーム"
         description="今日のメッセージと、物件情報・収支状況をひと目で確認できます。"
-        action={{ href: "/income?new=1", label: "収入を追加" }}
+        action={{ href: "/income/new", label: "収入を追加" }}
       />
       <WelcomeSection userName={data.userName} />
       <FinanceSummary

@@ -16,12 +16,13 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 export function Button({
   variant = "primary",
+  type = "button",
   className = "",
   ...props
 }: ButtonProps) {
   return (
     <button
-      type="button"
+      type={type}
       className={`inline-flex h-11 items-center justify-center gap-2 rounded-full px-[18px] text-sm font-medium transition-colors disabled:opacity-50 ${variantClass[variant]} ${className}`}
       {...props}
     />

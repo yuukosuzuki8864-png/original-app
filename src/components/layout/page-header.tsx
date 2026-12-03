@@ -25,9 +25,13 @@ export function PageHeader({
         <p className="text-xs text-[#7c8985]">{breadcrumb}</p>
         <div className="flex items-center gap-4">
           <p className="text-[13px] text-[#7c8985]">{today}</p>
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#eaf5e6]">
+          <Link
+            href="/mypage"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-[#eaf5e6]"
+            aria-label="マイページ"
+          >
             <UserRound className="h-[18px] w-[18px] text-[#426c4c]" />
-          </span>
+          </Link>
         </div>
       </div>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">

@@ -1,11 +1,11 @@
 import { connection } from "next/server";
-import { DEMO_USER_ID } from "@/lib/constants";
+import { getCurrentUserId } from "@/lib/auth/session";
 import { monthRange } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 
 export async function getDashboardData() {
   await connection();
-  const userId = DEMO_USER_ID;
+  const userId = await getCurrentUserId();
   const now = new Date();
   const { start, end } = monthRange(now);
   const prevStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);

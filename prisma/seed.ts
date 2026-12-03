@@ -109,15 +109,14 @@ async function main() {
   });
 
   // --- payment_category（ER図の列名: 収入名）---
-  const paymentRepair = await prisma.paymentCategory.create({
-    data: { name: "修繕費" },
-  });
-  const paymentTax = await prisma.paymentCategory.create({
-    data: { name: "税金" },
-  });
-  const paymentMgmt = await prisma.paymentCategory.create({
-    data: { name: "管理費" },
-  });
+  const paymentCategories = await Promise.all(
+    (
+      ["修繕費", "管理費", "保険料", "固定資産税", "ローン利息", "その他"] as const
+    ).map((name) => prisma.paymentCategory.create({ data: { name } })),
+  );
+  const paymentRepair = paymentCategories[0]!;
+  const paymentMgmt = paymentCategories[1]!;
+  const paymentFixedAssetTax = paymentCategories[3]!;
 
   const now = new Date();
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -176,7 +175,7 @@ async function main() {
       {
         userId: user.id,
         userName: displayName,
-        paymentCategoryId: paymentTax.id,
+        paymentCategoryId: paymentFixedAssetTax.id,
         amount: 40000,
         propertyName: "ハイツ2",
         targetMonth: monthStart,

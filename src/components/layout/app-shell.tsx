@@ -21,9 +21,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </Link>
           <div className="flex items-center gap-3">
             <span className="text-xs text-[#7c8985]">{today}</span>
-            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#eaf5e6]">
+            <Link
+              href="/mypage"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-[#eaf5e6]"
+              aria-label="マイページ"
+            >
               <UserRound className="h-[18px] w-[18px] text-[#426c4c]" />
-            </span>
+            </Link>
           </div>
         </header>
         <main className="flex-1 px-5 py-6 lg:px-12 lg:py-6">{children}</main>
