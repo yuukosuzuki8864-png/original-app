@@ -2,13 +2,18 @@ import { PaymentForm } from "@/components/forms/transaction-form";
 import { PageHeader } from "@/components/layout/page-header";
 import { createPayment } from "@/lib/actions/payment";
 import { getCurrentUserId } from "@/lib/auth/session";
-import { listPaymentCategories, listPropertyNamesForUser } from "@/lib/queries/lookups";
+import {
+  listLastMonthPaymentAmountsForUser,
+  listPaymentCategories,
+  listPropertyNamesForUser,
+} from "@/lib/queries/lookups";
 
 export default async function NewExpensePage() {
   const userId = await getCurrentUserId();
-  const [categories, propertyNames] = await Promise.all([
+  const [categories, propertyNames, lastMonthPayments] = await Promise.all([
     listPaymentCategories(),
     listPropertyNamesForUser(userId),
+    listLastMonthPaymentAmountsForUser(userId),
   ]);
 
   return (
@@ -22,6 +27,7 @@ export default async function NewExpensePage() {
         action={createPayment}
         categories={categories}
         propertyNames={propertyNames}
+        lastMonthPayments={lastMonthPayments}
         cancelHref="/expenses"
       />
     </div>

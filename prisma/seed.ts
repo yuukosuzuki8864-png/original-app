@@ -56,16 +56,33 @@ async function main() {
   const categoryApartment = await prisma.category.create({
     data: { name: "アパート" },
   });
-  const categoryHouse = await prisma.category.create({
-    data: { name: "貸家" },
+  await prisma.category.createMany({
+    data: [
+      { name: "マンション" },
+      { name: "貸家" },
+      { name: "駐車場" },
+      { name: "土地" },
+      { name: "その他" },
+    ],
+  });
+  const categoryHouse = await prisma.category.findFirstOrThrow({
+    where: { name: "貸家" },
   });
 
   // --- structure（構造）---
   const structureWood = await prisma.structure.create({
     data: { name: "木造" },
   });
-  const structureRc = await prisma.structure.create({
-    data: { name: "鉄筋コンクリート" },
+  await prisma.structure.createMany({
+    data: [
+      { name: "鉄骨造" },
+      { name: "鉄筋コンクリート造" },
+      { name: "鉄骨鉄筋コンクリート造" },
+      { name: "その他" },
+    ],
+  });
+  const structureRc = await prisma.structure.findFirstOrThrow({
+    where: { name: "鉄筋コンクリート造" },
   });
 
   // --- property（物件）Figma: ハイツ１ 70,000 / ハイツ2 130,000 ---

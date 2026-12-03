@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCurrentUserId } from "@/lib/auth/session";
 import { getCurrentUserProfile } from "@/lib/queries/user";
+import { parseAmountInput } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 
 export type ActionState = { error?: string };
@@ -14,7 +15,7 @@ function parsePropertyForm(formData: FormData) {
     structureId: BigInt(String(formData.get("structureId"))),
     name: String(formData.get("name") ?? "").trim(),
     address: String(formData.get("address") ?? "").trim(),
-    monthlyRent: Number(formData.get("monthlyRent")),
+    monthlyRent: parseAmountInput(formData.get("monthlyRent")),
     roomCount: formData.get("roomCount")
       ? Number(formData.get("roomCount"))
       : null,

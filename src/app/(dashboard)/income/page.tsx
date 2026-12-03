@@ -1,12 +1,45 @@
+import { Suspense } from "react";
+import { IncomeSummaryCard } from "@/components/income/income-summary-card";
+import { IncomeToolbar } from "@/components/income/income-toolbar";
 import { PageHeader } from "@/components/layout/page-header";
 import { TransactionRowActions } from "@/components/transactions/transaction-row-actions";
 import { deleteIncome } from "@/lib/actions/income";
-import { formatYen, formatYearMonth } from "@/lib/format";
+import { formatYen, formatYearMonth, parseMonthSearchParam } from "@/lib/format";
+import {
+  filterIncomesForView,
+  filterPropertiesByName,
+  normalizePropertyNameFilter,
+  summarizeIncomeMonth,
+} from "@/lib/income-view";
+import { listProperties } from "@/lib/queries/properties";
 import { listIncomes } from "@/lib/queries/transactions";
 
-export default async function IncomePage() {
-  const incomes = await listIncomes();
-  const total = incomes.reduce((s, i) => s + i.amount, 0);
+type IncomePageProps = {
+  searchParams: Promise<{ month?: string; property?: string }>;
+};
+
+export default async function IncomePage({ searchParams }: IncomePageProps) {
+  const params = await searchParams;
+  const selectedMonth = parseMonthSearchParam(params.month);
+
+  const [incomes, properties] = await Promise.all([
+    listIncomes(),
+    listProperties(),
+  ]);
+
+  const propertyNames = properties.map((p) => p.name);
+  const propertyFilter = normalizePropertyNameFilter(
+    params.property,
+    propertyNames,
+  );
+
+  const filteredProperties = filterPropertiesByName(properties, propertyFilter);
+  const filteredIncomes = filterIncomesForView(
+    incomes,
+    selectedMonth,
+    propertyFilter,
+  );
+  const summary = summarizeIncomeMonth(filteredIncomes, filteredProperties);
 
   return (
     <div className="mx-auto max-w-6xl space-y-5">
@@ -16,11 +49,19 @@ export default async function IncomePage() {
         description="家賃などの入金記録を月別に確認できます。"
         action={{ href: "/income/new", label: "収入を追加" }}
       />
-      <div className="rounded-xl border border-[#dce2da] bg-white p-4">
-        <p className="text-sm text-[#7c8985]">登録件数</p>
-        <p className="text-2xl font-bold">{incomes.length}件（合計 {formatYen(total)}）</p>
-      </div>
-      <TransactionList incomes={incomes} />
+      <Suspense
+        fallback={
+          <div className="h-10 animate-pulse rounded-lg bg-[#eceeed]" />
+        }
+      >
+        <IncomeToolbar
+          monthParam={params.month}
+          propertyFilter={propertyFilter}
+          propertyNames={propertyNames}
+        />
+      </Suspense>
+      <IncomeSummaryCard summary={summary} />
+      <TransactionList incomes={filteredIncomes} />
     </div>
   );
 }
@@ -30,6 +71,14 @@ function TransactionList({
 }: {
   incomes: Awaited<ReturnType<typeof listIncomes>>;
 }) {
+  if (incomes.length === 0) {
+    return (
+      <p className="rounded-xl border border-dashed border-[#dce2da] bg-white px-4 py-10 text-center text-sm text-[#7c8985]">
+        表示する収入記録がありません。月や物件を変えるか、収入を追加してください。
+      </p>
+    );
+  }
+
   return (
     <ul className="space-y-3">
       {incomes.map((item) => (
@@ -42,10 +91,14 @@ function TransactionList({
             <p className="text-sm text-[#7c8985]">
               {item.incomeCategory.name} · {formatYearMonth(item.targetMonth)}
             </p>
-            {item.memo ? <p className="text-xs text-[#65756a]">{item.memo}</p> : null}
+            {item.memo ? (
+              <p className="text-xs text-[#65756a]">{item.memo}</p>
+            ) : null}
           </div>
           <div className="flex flex-wrap items-center gap-4">
-            <p className="text-xl font-bold text-[#426c4c]">{formatYen(item.amount)}</p>
+            <p className="text-xl font-bold text-[#426c4c]">
+              {formatYen(item.amount)}
+            </p>
             <TransactionRowActions
               editHref={`/income/${item.id}/edit`}
               deleteAction={deleteIncome.bind(null, item.id)}

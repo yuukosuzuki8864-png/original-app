@@ -2,13 +2,18 @@ import { IncomeForm } from "@/components/forms/transaction-form";
 import { PageHeader } from "@/components/layout/page-header";
 import { createIncome } from "@/lib/actions/income";
 import { getCurrentUserId } from "@/lib/auth/session";
-import { listIncomeCategories, listPropertyNamesForUser } from "@/lib/queries/lookups";
+import {
+  listIncomeCategories,
+  listPropertyMonthlyRentsForUser,
+  listPropertyNamesForUser,
+} from "@/lib/queries/lookups";
 
 export default async function NewIncomePage() {
   const userId = await getCurrentUserId();
-  const [categories, propertyNames] = await Promise.all([
+  const [categories, propertyNames, propertyRents] = await Promise.all([
     listIncomeCategories(),
     listPropertyNamesForUser(userId),
+    listPropertyMonthlyRentsForUser(userId),
   ]);
 
   return (
@@ -22,6 +27,7 @@ export default async function NewIncomePage() {
         action={createIncome}
         categories={categories}
         propertyNames={propertyNames}
+        propertyRents={propertyRents}
         cancelHref="/income"
       />
     </div>

@@ -22,12 +22,46 @@ export const PAYMENT_CATEGORY_NAMES = [
   "その他",
 ] as const;
 
+/** 支出追加フォームで先月額を自動参照するカテゴリー */
+export const PAYMENT_AMOUNT_PREFILL_CATEGORY_NAMES = [
+  "管理費",
+  "保険料",
+  "ローン利息",
+] as const;
+
 export const NAV_ITEMS = [
   { href: "/", label: "ホーム", icon: "home" as const },
   { href: "/properties", label: "物件管理", icon: "building" as const },
   { href: "/income", label: "収入", icon: "wallet" as const },
   { href: "/expenses", label: "支出", icon: "credit-card" as const },
 ] as const;
+
+/** 物件フォームの構造 */
+export const STRUCTURE_NAMES = [
+  "木造",
+  "鉄骨造",
+  "鉄筋コンクリート造",
+  "鉄骨鉄筋コンクリート造",
+  "その他",
+] as const;
+
+/** 物件フォームの種別（Figma） */
+export const PROPERTY_CATEGORY_NAMES = [
+  "アパート",
+  "マンション",
+  "貸家",
+  "駐車場",
+  "土地",
+  "その他",
+] as const;
+
+/** 収入画面の物件種別フィルター（先頭の「全物件」はフィルター解除） */
+export const PROPERTY_TYPE_FILTER_OPTIONS = [
+  "全物件",
+  ...PROPERTY_CATEGORY_NAMES,
+] as const;
+
+export type PropertyTypeFilter = (typeof PROPERTY_TYPE_FILTER_OPTIONS)[number];
 
 export const THEME = {
   bg: "#fcfdf9",

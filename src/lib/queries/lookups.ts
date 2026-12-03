@@ -1,12 +1,47 @@
-import { INCOME_CATEGORY_NAMES, PAYMENT_CATEGORY_NAMES } from "@/lib/constants";
+import {
+  INCOME_CATEGORY_NAMES,
+  PAYMENT_AMOUNT_PREFILL_CATEGORY_NAMES,
+  PAYMENT_CATEGORY_NAMES,
+  PROPERTY_CATEGORY_NAMES,
+  STRUCTURE_NAMES,
+} from "@/lib/constants";
 import { prisma } from "@/lib/prisma";
 
 export async function listCategories() {
-  return prisma.category.findMany({ orderBy: { id: "asc" } });
+  const rows: { id: bigint; name: string }[] = [];
+
+  for (const name of PROPERTY_CATEGORY_NAMES) {
+    let row = await prisma.category.findFirst({ where: { name } });
+    if (!row) {
+      row = await prisma.category.create({ data: { name } });
+    }
+    rows.push({ id: row.id, name: row.name });
+  }
+
+  return rows;
 }
 
 export async function listStructures() {
-  return prisma.structure.findMany({ orderBy: { id: "asc" } });
+  const rows: { id: bigint; name: string }[] = [];
+
+  for (const name of STRUCTURE_NAMES) {
+    let row = await prisma.structure.findFirst({ where: { name } });
+    if (!row) {
+      row = await prisma.structure.create({ data: { name } });
+    }
+    rows.push({ id: row.id, name: row.name });
+  }
+
+  return rows;
+}
+
+export async function listPropertyMonthlyRentsForUser(userId: string) {
+  const rows = await prisma.property.findMany({
+    where: { userId },
+    select: { name: true, monthlyRent: true },
+    orderBy: { name: "asc" },
+  });
+  return rows;
 }
 
 export async function listIncomeCategories() {
@@ -44,4 +79,54 @@ export async function listPropertyNamesForUser(userId: string) {
     orderBy: { name: "asc" },
   });
   return rows.map((r) => r.name);
+}
+
+export type LastMonthPaymentAmount = {
+  propertyName: string;
+  paymentCategoryId: bigint;
+  amount: number;
+};
+
+/** 先月の支出（管理費・保険料・ローン利息）を物件×カテゴリーごとに1件ずつ返す */
+export async function listLastMonthPaymentAmountsForUser(
+  userId: string,
+): Promise<LastMonthPaymentAmount[]> {
+  const now = new Date();
+  const prevStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const prevEnd = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59);
+
+  const categories = await prisma.paymentCategory.findMany({
+    where: { name: { in: [...PAYMENT_AMOUNT_PREFILL_CATEGORY_NAMES] } },
+    select: { id: true },
+  });
+  const categoryIds = categories.map((c) => c.id);
+  if (categoryIds.length === 0) {
+    return [];
+  }
+
+  const payments = await prisma.payment.findMany({
+    where: {
+      userId,
+      paymentCategoryId: { in: categoryIds },
+      targetMonth: { gte: prevStart, lte: prevEnd },
+    },
+    orderBy: { paidAt: "desc" },
+    select: {
+      propertyName: true,
+      paymentCategoryId: true,
+      amount: true,
+    },
+  });
+
+  const seen = new Set<string>();
+  const result: LastMonthPaymentAmount[] = [];
+  for (const row of payments) {
+    const key = `${row.propertyName}\0${row.paymentCategoryId}`;
+    if (seen.has(key)) {
+      continue;
+    }
+    seen.add(key);
+    result.push(row);
+  }
+  return result;
 }

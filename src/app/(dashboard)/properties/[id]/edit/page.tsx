@@ -37,6 +37,7 @@ export default async function EditPropertyPage({ params }: Props) {
         cancelHref="/properties"
         submitLabel="保存"
         deleteFormAction={remove}
+        currentStructure={property.structure}
         defaultValues={{
           categoryId: property.categoryId,
           structureId: property.structureId,

@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import type { ActionState } from "@/lib/actions/properties";
 import { DeleteRecordForm } from "@/components/forms/delete-record-form";
 import { FormActions } from "@/components/forms/form-actions";
+import { FormattedAmountInput } from "@/components/forms/formatted-amount-input";
 import { FormField } from "@/components/forms/form-field";
 
 type Category = { id: bigint; name: string };
@@ -29,6 +30,7 @@ export function PropertyForm({
   submitLabel,
   defaultValues,
   deleteFormAction,
+  currentStructure,
 }: {
   action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
   categories: Category[];
@@ -36,9 +38,11 @@ export function PropertyForm({
   cancelHref: string;
   submitLabel: string;
   defaultValues?: Partial<PropertyValues>;
+  currentStructure?: { id: bigint; name: string };
   deleteFormAction?: () => Promise<void>;
 }) {
   const [state, formAction] = useActionState(action, {});
+  const structureOptions = mergeStructures(structures, currentStructure);
 
   return (
     <div className="rounded-xl border border-[#dce2da] bg-white p-5">
@@ -56,12 +60,9 @@ export function PropertyForm({
           />
         </FormField>
         <FormField label="月収（円）" name="monthlyRent" required>
-          <input
+          <FormattedAmountInput
             name="monthlyRent"
-            type="number"
-            required
             defaultValue={defaultValues?.monthlyRent}
-            className="w-full rounded-xl border border-[#dce2da] px-4 py-3 text-sm"
           />
         </FormField>
       </div>
@@ -96,7 +97,7 @@ export function PropertyForm({
             defaultValue={defaultValues?.structureId?.toString()}
             className="w-full rounded-xl border border-[#dce2da] bg-white px-4 py-3 text-sm"
           >
-            {structures.map((s) => (
+            {structureOptions.map((s) => (
               <option key={String(s.id)} value={String(s.id)}>
                 {s.name}
               </option>
@@ -141,4 +142,13 @@ export function PropertyForm({
     {deleteFormAction ? <DeleteRecordForm action={deleteFormAction} /> : null}
     </div>
   );
+}
+
+function mergeStructures(
+  structures: Structure[],
+  current?: { id: bigint; name: string },
+): Structure[] {
+  if (!current) return structures;
+  if (structures.some((s) => s.id === current.id)) return structures;
+  return [current, ...structures];
 }

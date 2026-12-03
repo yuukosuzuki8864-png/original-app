@@ -1,11 +1,27 @@
-import Link from "next/link";
-import { Pencil } from "lucide-react";
+import { Suspense } from "react";
 import { PageHeader } from "@/components/layout/page-header";
+import { PropertiesToolbar } from "@/components/properties/properties-toolbar";
+import { TransactionRowActions } from "@/components/transactions/transaction-row-actions";
+import type { PropertyTypeFilter } from "@/lib/constants";
+import { deleteProperty } from "@/lib/actions/properties";
 import { formatYen } from "@/lib/format";
+import {
+  filterPropertiesByType,
+  normalizePropertyTypeFilter,
+} from "@/lib/income-view";
 import { listProperties } from "@/lib/queries/properties";
 
-export default async function PropertiesPage() {
+type PropertiesPageProps = {
+  searchParams: Promise<{ type?: string }>;
+};
+
+export default async function PropertiesPage({
+  searchParams,
+}: PropertiesPageProps) {
+  const params = await searchParams;
+  const typeFilter = normalizePropertyTypeFilter(params.type);
   const properties = await listProperties();
+  const filtered = filterPropertiesByType(properties, typeFilter);
 
   return (
     <div className="mx-auto max-w-6xl space-y-5">
@@ -15,17 +31,32 @@ export default async function PropertiesPage() {
         description="所有物件の基本情報と想定家賃を一覧で確認・管理します。"
         action={{ href: "/properties/new", label: "物件を追加" }}
       />
-      <PropertyGrid properties={properties} />
+      <Suspense
+        fallback={
+          <div className="h-10 animate-pulse rounded-lg bg-[#eceeed]" />
+        }
+      >
+        <PropertiesToolbar typeFilter={typeFilter} />
+      </Suspense>
+      <PropertyGrid
+        properties={filtered}
+        totalCount={properties.length}
+        typeFilter={typeFilter}
+      />
     </div>
   );
 }
 
 function PropertyGrid({
   properties,
+  totalCount,
+  typeFilter,
 }: {
   properties: Awaited<ReturnType<typeof listProperties>>;
+  totalCount: number;
+  typeFilter: PropertyTypeFilter;
 }) {
-  if (properties.length === 0) {
+  if (totalCount === 0) {
     return (
       <p className="rounded-xl border border-dashed border-[#dce2da] p-8 text-center text-sm text-[#7c8985]">
         物件が登録されていません。シードデータを投入するか、追加してください。
@@ -33,9 +64,15 @@ function PropertyGrid({
     );
   }
 
-  return (
-    <PropertyTable properties={properties} />
-  );
+  if (properties.length === 0) {
+    return (
+      <p className="rounded-xl border border-dashed border-[#dce2da] bg-white p-8 text-center text-sm text-[#7c8985]">
+        「{typeFilter}」に該当する物件がありません。種別を変えるか、物件を追加してください。
+      </p>
+    );
+  }
+
+  return <PropertyTable properties={properties} />;
 }
 
 function PropertyTable({
@@ -67,13 +104,11 @@ function PropertyTable({
               <td className="px-4 py-3 font-medium">{formatYen(p.monthlyRent)}</td>
               <td className="hidden px-4 py-3 md:table-cell">{p.roomCount ?? "—"}</td>
               <td className="px-4 py-3">
-                <Link
-                  href={`/properties/${p.id}/edit`}
-                  className="inline-flex items-center gap-1 text-sm font-medium text-[#426c4c] hover:underline"
-                >
-                  <Pencil className="h-4 w-4" />
-                  編集
-                </Link>
+                <TransactionRowActions
+                  editHref={`/properties/${p.id}/edit`}
+                  deleteAction={deleteProperty.bind(null, p.id)}
+                  deleteConfirmMessage={`「${p.name}」を本当に削除してよろしいですか？\nこの操作は取り消せません。`}
+                />
               </td>
             </tr>
           ))}

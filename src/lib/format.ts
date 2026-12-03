@@ -53,6 +53,40 @@ export function toMonthInputValue(date: Date): string {
   return `${y}-${m}`;
 }
 
+/** 画面の月選択の既定値（ローカル暦の月初を UTC DATE として扱う） */
+export function currentTargetMonth(base = new Date()): Date {
+  const y = base.getFullYear();
+  const m = base.getMonth();
+  return new Date(Date.UTC(y, m, 1));
+}
+
+export function targetMonthKey(date: Date): string {
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+
+export function parseMonthSearchParam(value: string | undefined): Date {
+  const parsed = value ? parseYearMonthInput(value) : null;
+  return parsed ?? currentTargetMonth();
+}
+
+export function addMonthsToTargetMonth(month: Date, delta: number): Date {
+  const y = month.getUTCFullYear();
+  const m = month.getUTCMonth();
+  return new Date(Date.UTC(y, m + delta, 1));
+}
+
+export function isCurrentTargetMonth(month: Date, base = new Date()): boolean {
+  const cur = currentTargetMonth(base);
+  return (
+    month.getUTCFullYear() === cur.getUTCFullYear() &&
+    month.getUTCMonth() === cur.getUTCMonth()
+  );
+}
+
+export function formatYearMonthSpaced(date: Date): string {
+  return `${date.getUTCFullYear()}年 ${date.getUTCMonth() + 1}月`;
+}
+
 export function parseYearMonthInput(value: string): Date | null {
   if (!/^\d{4}-\d{2}$/.test(value)) {
     return null;

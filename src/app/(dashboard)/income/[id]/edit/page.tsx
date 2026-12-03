@@ -4,7 +4,11 @@ import { PageHeader } from "@/components/layout/page-header";
 import { deleteIncome, updateIncome } from "@/lib/actions/income";
 import { getCurrentUserId } from "@/lib/auth/session";
 import { toDateInputValue, toMonthInputValue } from "@/lib/format";
-import { listIncomeCategories, listPropertyNamesForUser } from "@/lib/queries/lookups";
+import {
+  listIncomeCategories,
+  listPropertyMonthlyRentsForUser,
+  listPropertyNamesForUser,
+} from "@/lib/queries/lookups";
 import { getIncomeById } from "@/lib/queries/transactions";
 
 type Props = { params: Promise<{ id: string }> };
@@ -14,10 +18,11 @@ export default async function EditIncomePage({ params }: Props) {
   const incomeId = BigInt(id);
   const userId = await getCurrentUserId();
 
-  const [income, categories, propertyNames] = await Promise.all([
+  const [income, categories, propertyNames, propertyRents] = await Promise.all([
     getIncomeById(incomeId),
     listIncomeCategories(),
     listPropertyNamesForUser(userId),
+    listPropertyMonthlyRentsForUser(userId),
   ]);
 
   if (!income) {
@@ -38,6 +43,7 @@ export default async function EditIncomePage({ params }: Props) {
         action={update}
         categories={categories}
         propertyNames={propertyNames}
+        propertyRents={propertyRents}
         cancelHref="/income"
         deleteFormAction={remove}
         defaultValues={{

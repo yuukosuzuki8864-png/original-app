@@ -4,10 +4,17 @@ import { FormField } from "@/components/forms/form-field";
 export function PropertyNameSelect({
   propertyNames,
   defaultValue,
+  value,
+  onValueChange,
+  placeholderOption = false,
   listId = "property-names",
 }: {
   propertyNames: string[];
   defaultValue?: string;
+  value?: string;
+  onValueChange?: (name: string) => void;
+  /** 先頭に「選択してください」（value=""）を表示 */
+  placeholderOption?: boolean;
   listId?: string;
 }) {
   if (propertyNames.length === 0 && !defaultValue) {
@@ -30,7 +37,8 @@ export function PropertyNameSelect({
     );
   }
 
-  const options = mergeDefaultOption(propertyNames, defaultValue);
+  const options = mergeDefaultOption(propertyNames, defaultValue ?? value);
+  const controlled = value !== undefined;
 
   return (
     <FormField label="物件名" name="propertyName" required>
@@ -38,9 +46,18 @@ export function PropertyNameSelect({
         id={listId}
         name="propertyName"
         required
-        defaultValue={defaultValue ?? options[0]}
+        value={controlled ? value : undefined}
+        defaultValue={controlled ? undefined : defaultValue ?? options[0]}
+        onChange={
+          onValueChange
+            ? (event) => onValueChange(event.target.value)
+            : undefined
+        }
         className="w-full rounded-xl border border-[#dce2da] bg-white px-4 py-3 text-sm"
       >
+        {placeholderOption ? (
+          <option value="">選択してください</option>
+        ) : null}
         {options.map((name) => (
           <option key={name} value={name}>
             {name}
