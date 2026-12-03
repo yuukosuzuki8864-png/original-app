@@ -14,6 +14,7 @@ type AuthCardProps = {
   alternate: { href: string; label: string; linkText: string };
   extraFields?: React.ReactNode;
   passwordAutoComplete?: "current-password" | "new-password";
+  forgotPasswordHref?: string;
 };
 
 export function AuthCard({
@@ -24,6 +25,7 @@ export function AuthCard({
   alternate,
   extraFields,
   passwordAutoComplete = "current-password",
+  forgotPasswordHref,
 }: AuthCardProps) {
   const [state, formAction, pending] = useActionState(action, {});
 
@@ -45,11 +47,23 @@ export function AuthCard({
             placeholder="owner@example.com"
           />
         </label>
-        <PasswordField
-          name="password"
-          label="パスワード"
-          autoComplete={passwordAutoComplete}
-        />
+        <div className="space-y-1.5">
+          <PasswordField
+            name="password"
+            label="パスワード"
+            autoComplete={passwordAutoComplete}
+          />
+          {forgotPasswordHref ? (
+            <p className="text-right text-xs">
+              <Link
+                href={forgotPasswordHref}
+                className="font-medium text-[#426c4c] underline-offset-2 hover:underline"
+              >
+                パスワードをお忘れの方
+              </Link>
+            </p>
+          ) : null}
+        </div>
         {state.error ? (
           <p className="rounded-lg bg-[#fff0f0] px-3 py-2 text-sm text-[#c45c5c]">{state.error}</p>
         ) : null}

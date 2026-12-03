@@ -19,8 +19,24 @@ model User {
   properties Property[]
   incomes  Income[]
   payments Payment[]
+  passwordResetTokens PasswordResetToken[]
 
   @@map("user")
+}
+
+/// パスワード再設定トークン
+model PasswordResetToken {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  tokenHash String   @unique @map("トークンハッシュ")
+  expiresAt DateTime @map("有効期限")
+  createdAt DateTime @default(now()) @map("作成日時")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("password_reset_token")
 }
 
 /// プロフィール（ER図: profiles）

@@ -1,15 +1,19 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE } from "@/lib/constants";
 
-const publicPaths = ["/signin", "/signup"];
+const guestAuthPaths = ["/signin", "/signup"];
+const openAuthPaths = ["/forgot-password", "/reset-password"];
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const session = request.cookies.get(SESSION_COOKIE)?.value;
 
-  const isPublic = publicPaths.some(
-    (p) => pathname === p || pathname.startsWith(`${p}/`),
-  );
+  const matches = (paths: string[]) =>
+    paths.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+
+  const isGuestAuth = matches(guestAuthPaths);
+  const isOpenAuth = matches(openAuthPaths);
+  const isPublic = isGuestAuth || isOpenAuth;
 
   if (!session && !isPublic) {
     const url = request.nextUrl.clone();
@@ -18,7 +22,7 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if (session && isPublic) {
+  if (session && isGuestAuth) {
     return NextResponse.redirect(new URL("/", request.url));
   }
 

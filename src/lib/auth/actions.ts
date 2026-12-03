@@ -10,6 +10,13 @@ export type AuthState = { error?: string; success?: string };
 
 export type PasswordChangeState = { error?: string; success?: string };
 
+export type PasswordResetRequestState = { error?: string; success?: string };
+
+export type PasswordResetState = { error?: string; success?: string };
+
+const PASSWORD_RESET_SENT_MESSAGE =
+  "入力いただいたメールアドレス宛に、パスワード再設定の案内を送信しました。メールが届かない場合は、入力したアドレスをご確認ください。";
+
 export async function signIn(
   _prev: AuthState,
   formData: FormData,
@@ -146,4 +153,100 @@ export async function changePassword(
   });
 
   return { success: "パスワードを変更しました。" };
+}
+
+export async function requestPasswordReset(
+  _prev: PasswordResetRequestState,
+  formData: FormData,
+): Promise<PasswordResetRequestState> {
+  const email = String(formData.get("email") ?? "").trim();
+
+  if (!email) {
+    return { error: "メールアドレスを入力してください。" };
+  }
+
+  const user = await prisma.user.findUnique({ where: { email } });
+
+  if (user) {
+    const {
+      buildPasswordResetUrl,
+      createPasswordResetToken,
+      hashPasswordResetToken,
+      passwordResetExpiresAt,
+      resolveRequestOrigin,
+    } = await import("@/lib/auth/password-reset");
+    const { sendPasswordResetEmail } = await import("@/lib/auth/send-password-reset-email");
+
+    const token = createPasswordResetToken();
+    const tokenHash = hashPasswordResetToken(token);
+    const expiresAt = passwordResetExpiresAt();
+
+    await prisma.passwordResetToken.deleteMany({ where: { userId: user.id } });
+    await prisma.passwordResetToken.create({
+      data: {
+        userId: user.id,
+        tokenHash,
+        expiresAt,
+      },
+    });
+
+    const origin = await resolveRequestOrigin();
+    const resetUrl = buildPasswordResetUrl(origin, token);
+    await sendPasswordResetEmail({ to: email, resetUrl });
+  }
+
+  return { success: PASSWORD_RESET_SENT_MESSAGE };
+}
+
+export async function resetPasswordWithToken(
+  _prev: PasswordResetState,
+  formData: FormData,
+): Promise<PasswordResetState> {
+  const token = String(formData.get("token") ?? "").trim();
+  const newPassword = String(formData.get("newPassword") ?? "");
+  const confirmPassword = String(formData.get("confirmPassword") ?? "");
+
+  if (!token) {
+    return { error: "再設定リンクが無効です。もう一度やり直してください。" };
+  }
+
+  if (!newPassword || !confirmPassword) {
+    return { error: "すべての項目を入力してください。" };
+  }
+
+  if (newPassword.length < 6) {
+    return { error: "パスワードは6文字以上にしてください。" };
+  }
+
+  if (newPassword !== confirmPassword) {
+    return { error: "パスワード（確認）が一致しません。" };
+  }
+
+  const { hashPasswordResetToken } = await import("@/lib/auth/password-reset");
+  const tokenHash = hashPasswordResetToken(token);
+
+  const record = await prisma.passwordResetToken.findUnique({
+    where: { tokenHash },
+    include: { user: true },
+  });
+
+  if (!record || record.expiresAt < new Date()) {
+    if (record) {
+      await prisma.passwordResetToken.delete({ where: { id: record.id } }).catch(() => undefined);
+    }
+    return { error: "リンクの有効期限が切れているか、無効です。再度リクエストしてください。" };
+  }
+
+  const passwordHash = await bcrypt.hash(newPassword, 10);
+  await prisma.$transaction([
+    prisma.user.update({
+      where: { id: record.userId },
+      data: { passwordHash },
+    }),
+    prisma.passwordResetToken.deleteMany({ where: { userId: record.userId } }),
+  ]);
+
+  return {
+    success: "パスワードを再設定しました。新しいパスワードでログインしてください。",
+  };
 }

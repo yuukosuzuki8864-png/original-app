@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { PasswordChangeForm } from "@/components/mypage/password-change-form";
 import { PageHeader } from "@/components/layout/page-header";
 import { signOut } from "@/lib/auth/actions";
@@ -42,6 +43,18 @@ export default async function MyPage() {
         </form>
       </section>
       <PasswordChangeForm />
+      <section className="rounded-xl border border-[#dce2da] bg-white p-6">
+        <h2 className="text-lg font-medium text-[#354a43]">パスワードを忘れた場合</h2>
+        <p className="mt-1 text-sm text-[#7c8985]">
+          現在のパスワードが分からないときは、登録メールアドレス宛に再設定リンクを送れます。
+        </p>
+        <Link
+          href="/mypage/forgot-password"
+          className="mt-4 inline-flex h-11 items-center rounded-full border border-[#dce2da] px-5 text-sm font-medium text-[#426c4c] hover:bg-[#f1f7ee]"
+        >
+          再設定リンクを送信する
+        </Link>
+      </section>
       <p className="text-xs text-[#7c8985]">
         シードユーザーで試す場合: メール <code>owner@example.com</code> / パスワード <code>demo</code>
       </p>

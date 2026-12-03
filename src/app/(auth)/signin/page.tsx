@@ -8,6 +8,7 @@ export default function SignInPage() {
       subtitle="メールアドレスとパスワードでサインインします。"
       action={signIn}
       submitLabel="ログイン"
+      forgotPasswordHref="/forgot-password"
       alternate={{
         href: "/signup",
         label: "アカウントをお持ちでない方は",
