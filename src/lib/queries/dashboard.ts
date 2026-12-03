@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { getCurrentUserId } from "@/lib/auth/session";
 import { monthRange } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
+import { listProperties } from "@/lib/queries/properties";
 
 export async function getDashboardData() {
   await connection();
@@ -11,18 +12,13 @@ export async function getDashboardData() {
   const prevStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
   const prevEnd = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59);
 
-  const [user, properties, monthIncomes, monthPayments, prevIncomes, prevPayments] =
+  const [user, allProperties, monthIncomes, monthPayments, prevIncomes, prevPayments] =
     await Promise.all([
       prisma.user.findUnique({
         where: { id: userId },
         include: { profile: true },
       }),
-      prisma.property.findMany({
-        where: { userId },
-        include: { category: true },
-        orderBy: { name: "asc" },
-        take: 4,
-      }),
+      listProperties(),
       prisma.income.findMany({
         where: {
           userId,
@@ -48,6 +44,8 @@ export async function getDashboardData() {
         },
       }),
     ]);
+
+  const properties = allProperties.slice(0, 4);
 
   const incomeTotal = monthIncomes.reduce((s, i) => s + i.amount, 0);
   const expenseTotal = monthPayments.reduce((s, p) => s + p.amount, 0);

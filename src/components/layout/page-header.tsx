@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Plus, UserRound } from "lucide-react";
+import { Plus } from "lucide-react";
+import { AccountSettingsLink } from "@/components/layout/account-settings-link";
 import { formatJapaneseDate } from "@/lib/format";
 
 type PageHeaderProps = {
@@ -25,13 +26,7 @@ export function PageHeader({
         <p className="text-xs text-[#7c8985]">{breadcrumb}</p>
         <div className="flex items-center gap-4">
           <p className="text-[13px] text-[#7c8985]">{today}</p>
-          <Link
-            href="/mypage"
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-[#eaf5e6]"
-            aria-label="マイページ"
-          >
-            <UserRound className="h-[18px] w-[18px] text-[#426c4c]" />
-          </Link>
+          <AccountSettingsLink />
         </div>
       </div>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">

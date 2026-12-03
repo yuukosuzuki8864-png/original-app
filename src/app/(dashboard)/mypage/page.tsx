@@ -1,3 +1,4 @@
+import { PasswordChangeForm } from "@/components/mypage/password-change-form";
 import { PageHeader } from "@/components/layout/page-header";
 import { signOut } from "@/lib/auth/actions";
 import { getCurrentUserProfile } from "@/lib/queries/user";
@@ -40,6 +41,7 @@ export default async function MyPage() {
           </button>
         </form>
       </section>
+      <PasswordChangeForm />
       <p className="text-xs text-[#7c8985]">
         シードユーザーで試す場合: メール <code>owner@example.com</code> / パスワード <code>demo</code>
       </p>

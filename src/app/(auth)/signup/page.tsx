@@ -7,6 +7,7 @@ export default function SignUpPage() {
       title="新規登録"
       subtitle="物件管理を始めるためにアカウントを作成します。"
       action={signUp}
+      passwordAutoComplete="new-password"
       submitLabel="登録"
       alternate={{
         href: "/signin",

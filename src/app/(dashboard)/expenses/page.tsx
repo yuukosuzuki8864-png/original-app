@@ -9,6 +9,7 @@ import {
   normalizePropertyNameFilter,
   summarizeExpenseMonth,
 } from "@/lib/expense-view";
+import { propertyNamesInDisplayOrder } from "@/lib/income-view";
 import {
   addMonthsToTargetMonth,
   formatYen,
@@ -17,6 +18,11 @@ import {
 } from "@/lib/format";
 import { listProperties } from "@/lib/queries/properties";
 import { listPayments } from "@/lib/queries/transactions";
+import {
+  buildReturnToPath,
+  editHrefWithReturn,
+  newHrefWithReturn,
+} from "@/lib/return-to";
 
 type ExpensesPageProps = {
   searchParams: Promise<{ month?: string; property?: string }>;
@@ -31,7 +37,7 @@ export default async function ExpensesPage({ searchParams }: ExpensesPageProps) 
     listProperties(),
   ]);
 
-  const propertyNames = properties.map((p) => p.name);
+  const propertyNames = propertyNamesInDisplayOrder(properties);
   const propertyFilter = normalizePropertyNameFilter(
     params.property,
     propertyNames,
@@ -48,6 +54,10 @@ export default async function ExpensesPage({ searchParams }: ExpensesPageProps) 
     propertyFilter,
   );
   const summary = summarizeExpenseMonth(filteredPayments, prevMonthPayments);
+  const returnTo = buildReturnToPath("/expenses", {
+    month: params.month,
+    property: params.property,
+  });
 
   return (
     <div className="mx-auto max-w-6xl space-y-5">
@@ -55,7 +65,10 @@ export default async function ExpensesPage({ searchParams }: ExpensesPageProps) 
         breadcrumb="支出"
         title="支出"
         description="修繕費・税金などの支出記録を月別に確認できます。"
-        action={{ href: "/expenses/new", label: "支出を追加" }}
+        action={{
+          href: newHrefWithReturn("/expenses/new", returnTo),
+          label: "支出を追加",
+        }}
       />
       <Suspense
         fallback={
@@ -69,15 +82,17 @@ export default async function ExpensesPage({ searchParams }: ExpensesPageProps) 
         />
       </Suspense>
       <ExpenseSummaryCard summary={summary} />
-      <ExpenseList payments={filteredPayments} />
+      <ExpenseList payments={filteredPayments} returnTo={returnTo} />
     </div>
   );
 }
 
 function ExpenseList({
   payments,
+  returnTo,
 }: {
   payments: Awaited<ReturnType<typeof listPayments>>;
+  returnTo: string;
 }) {
   if (payments.length === 0) {
     return (
@@ -111,8 +126,8 @@ function ExpenseList({
               {formatYen(item.amount)}
             </p>
             <TransactionRowActions
-              editHref={`/expenses/${item.id}/edit`}
-              deleteAction={deletePayment.bind(null, item.id)}
+              editHref={editHrefWithReturn(`/expenses/${item.id}/edit`, returnTo)}
+              deleteAction={deletePayment.bind(null, item.id, returnTo)}
               deleteConfirmMessage={`「${item.propertyName}」の支出（${item.paymentCategory.name}）を本当に削除してよろしいですか？\nこの操作は取り消せません。`}
             />
           </div>

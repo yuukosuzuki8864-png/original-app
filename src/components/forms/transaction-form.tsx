@@ -7,6 +7,7 @@ import { FormActions } from "@/components/forms/form-actions";
 import { FormattedAmountInput } from "@/components/forms/formatted-amount-input";
 import { FormField } from "@/components/forms/form-field";
 import { PropertyNameSelect } from "@/components/forms/property-name-select";
+import { ReturnToField } from "@/components/forms/return-to-field";
 import { PAYMENT_AMOUNT_PREFILL_CATEGORY_NAMES } from "@/lib/constants";
 import type { LastMonthPaymentAmount } from "@/lib/queries/lookups";
 
@@ -85,6 +86,7 @@ export function IncomeForm({
   propertyNames,
   propertyRents = [],
   cancelHref,
+  returnTo,
   defaultValues,
   deleteFormAction,
 }: {
@@ -93,6 +95,7 @@ export function IncomeForm({
   propertyNames: string[];
   propertyRents?: PropertyRent[];
   cancelHref: string;
+  returnTo?: string;
   defaultValues?: Partial<IncomeDefaults>;
   deleteFormAction?: () => Promise<void>;
 }) {
@@ -150,6 +153,7 @@ export function IncomeForm({
   return (
     <div className="rounded-xl border border-[#dce2da] bg-white p-5">
       <form action={formAction} className="space-y-4">
+        {returnTo ? <ReturnToField returnTo={returnTo} /> : null}
         {state.error ? (
           <p className="rounded-lg bg-[#fff0f0] px-3 py-2 text-sm text-[#c45c5c]">
             {state.error}
@@ -240,6 +244,7 @@ export function PaymentForm({
   propertyNames,
   lastMonthPayments = [],
   cancelHref,
+  returnTo,
   defaultValues,
   deleteFormAction,
 }: {
@@ -251,6 +256,7 @@ export function PaymentForm({
   propertyNames: string[];
   lastMonthPayments?: LastMonthPaymentAmount[];
   cancelHref: string;
+  returnTo?: string;
   defaultValues?: Partial<PaymentDefaults>;
   deleteFormAction?: () => Promise<void>;
 }) {
@@ -314,6 +320,7 @@ export function PaymentForm({
   return (
     <div className="rounded-xl border border-[#dce2da] bg-white p-5">
       <form action={formAction} className="space-y-4">
+        {returnTo ? <ReturnToField returnTo={returnTo} /> : null}
         {state.error ? (
           <p className="rounded-lg bg-[#fff0f0] px-3 py-2 text-sm text-[#c45c5c]">
             {state.error}

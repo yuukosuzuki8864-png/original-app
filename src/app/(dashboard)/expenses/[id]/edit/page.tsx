@@ -6,11 +6,17 @@ import { getCurrentUserId } from "@/lib/auth/session";
 import { toDateInputValue, toMonthInputValue } from "@/lib/format";
 import { listPaymentCategories, listPropertyNamesForUser } from "@/lib/queries/lookups";
 import { getPaymentById } from "@/lib/queries/transactions";
+import { safeReturnTo } from "@/lib/return-to";
 
-type Props = { params: Promise<{ id: string }> };
+type Props = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ returnTo?: string }>;
+};
 
-export default async function EditExpensePage({ params }: Props) {
+export default async function EditExpensePage({ params, searchParams }: Props) {
   const { id } = await params;
+  const query = await searchParams;
+  const returnTo = safeReturnTo(query.returnTo, "/expenses");
   const paymentId = BigInt(id);
   const userId = await getCurrentUserId();
 
@@ -25,7 +31,7 @@ export default async function EditExpensePage({ params }: Props) {
   }
 
   const update = updatePayment.bind(null, paymentId);
-  const remove = deletePayment.bind(null, paymentId);
+  const remove = deletePayment.bind(null, paymentId, returnTo);
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
@@ -38,7 +44,8 @@ export default async function EditExpensePage({ params }: Props) {
         action={update}
         categories={categories}
         propertyNames={propertyNames}
-        cancelHref="/expenses"
+        cancelHref={returnTo}
+        returnTo={returnTo}
         deleteFormAction={remove}
         defaultValues={{
           paymentCategoryId: payment.paymentCategoryId,

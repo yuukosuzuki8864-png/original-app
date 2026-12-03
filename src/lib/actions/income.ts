@@ -7,6 +7,9 @@ import { getCurrentUserProfile } from "@/lib/queries/user";
 import { assertUserPropertyName } from "@/lib/actions/validate-property";
 import { parseAmountInput, parseDateInput, parseYearMonthInput } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
+import { returnToFromForm, safeReturnTo } from "@/lib/return-to";
+
+const INCOME_LIST = "/income";
 
 export type ActionState = { error?: string };
 
@@ -72,7 +75,7 @@ export async function createIncome(
 
   revalidatePath("/income");
   revalidatePath("/");
-  redirect("/income");
+  redirect(returnToFromForm(formData, INCOME_LIST));
 }
 
 export async function updateIncome(
@@ -112,13 +115,13 @@ export async function updateIncome(
 
   revalidatePath("/income");
   revalidatePath("/");
-  redirect("/income");
+  redirect(returnToFromForm(formData, INCOME_LIST));
 }
 
-export async function deleteIncome(id: bigint) {
+export async function deleteIncome(id: bigint, returnTo?: string) {
   const userId = await getCurrentUserId();
   await prisma.income.deleteMany({ where: { id, userId } });
   revalidatePath("/income");
   revalidatePath("/");
-  redirect("/income");
+  redirect(safeReturnTo(returnTo, INCOME_LIST));
 }

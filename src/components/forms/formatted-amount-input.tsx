@@ -13,12 +13,14 @@ export function FormattedAmountInput({
   digits: controlledDigits,
   onDigitsChange,
   required = true,
+  placeholder = "0",
 }: {
   name?: string;
   defaultValue?: number;
   digits?: string;
   onDigitsChange?: (digits: string) => void;
   required?: boolean;
+  placeholder?: string;
 }) {
   const isControlled = controlledDigits !== undefined;
   const initialDigits =
@@ -44,8 +46,8 @@ export function FormattedAmountInput({
       autoComplete="off"
       required={required}
       value={display}
-      placeholder="0"
-      className="w-full rounded-xl border border-[#dce2da] px-4 py-3 text-sm placeholder:text-[#c5ccc8]"
+      placeholder={placeholder}
+      className="w-full rounded-xl border border-[#dce2da] px-4 py-3 text-sm placeholder:font-extralight placeholder:text-[#c5ccc8]"
       onChange={(event) => {
         const digits = event.target.value.replace(/\D/g, "");
         setDisplay(formatAmountDigits(digits));

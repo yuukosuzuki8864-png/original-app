@@ -7,8 +7,13 @@ import {
   listPaymentCategories,
   listPropertyNamesForUser,
 } from "@/lib/queries/lookups";
+import { safeReturnTo } from "@/lib/return-to";
 
-export default async function NewExpensePage() {
+type Props = { searchParams: Promise<{ returnTo?: string }> };
+
+export default async function NewExpensePage({ searchParams }: Props) {
+  const query = await searchParams;
+  const returnTo = safeReturnTo(query.returnTo, "/expenses");
   const userId = await getCurrentUserId();
   const [categories, propertyNames, lastMonthPayments] = await Promise.all([
     listPaymentCategories(),
@@ -28,7 +33,8 @@ export default async function NewExpensePage() {
         categories={categories}
         propertyNames={propertyNames}
         lastMonthPayments={lastMonthPayments}
-        cancelHref="/expenses"
+        cancelHref={returnTo}
+        returnTo={returnTo}
       />
     </div>
   );

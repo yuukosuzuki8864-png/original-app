@@ -1,5 +1,6 @@
 import { ALL_PROPERTIES_LABEL } from "@/lib/income-view";
 import { targetMonthKey } from "@/lib/format";
+import { sortRecordsByPropertyName } from "@/lib/property-name-order";
 import type { listPayments } from "@/lib/queries/transactions";
 
 export {
@@ -16,7 +17,7 @@ export function filterPaymentsForView(
 ): Payment[] {
   const monthKey = targetMonthKey(selectedMonth);
 
-  return payments.filter((payment) => {
+  const filtered = payments.filter((payment) => {
     if (targetMonthKey(payment.targetMonth) !== monthKey) return false;
     if (
       propertyFilter !== ALL_PROPERTIES_LABEL &&
@@ -26,6 +27,7 @@ export function filterPaymentsForView(
     }
     return true;
   });
+  return sortRecordsByPropertyName(filtered);
 }
 
 export type ExpenseCategoryBreakdown = {

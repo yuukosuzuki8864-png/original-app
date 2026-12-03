@@ -9,10 +9,16 @@ import {
   filterIncomesForView,
   filterPropertiesByName,
   normalizePropertyNameFilter,
+  propertyNamesInDisplayOrder,
   summarizeIncomeMonth,
 } from "@/lib/income-view";
 import { listProperties } from "@/lib/queries/properties";
 import { listIncomes } from "@/lib/queries/transactions";
+import {
+  buildReturnToPath,
+  editHrefWithReturn,
+  newHrefWithReturn,
+} from "@/lib/return-to";
 
 type IncomePageProps = {
   searchParams: Promise<{ month?: string; property?: string }>;
@@ -27,7 +33,7 @@ export default async function IncomePage({ searchParams }: IncomePageProps) {
     listProperties(),
   ]);
 
-  const propertyNames = properties.map((p) => p.name);
+  const propertyNames = propertyNamesInDisplayOrder(properties);
   const propertyFilter = normalizePropertyNameFilter(
     params.property,
     propertyNames,
@@ -40,6 +46,10 @@ export default async function IncomePage({ searchParams }: IncomePageProps) {
     propertyFilter,
   );
   const summary = summarizeIncomeMonth(filteredIncomes, filteredProperties);
+  const returnTo = buildReturnToPath("/income", {
+    month: params.month,
+    property: params.property,
+  });
 
   return (
     <div className="mx-auto max-w-6xl space-y-5">
@@ -47,7 +57,10 @@ export default async function IncomePage({ searchParams }: IncomePageProps) {
         breadcrumb="収入"
         title="収入"
         description="家賃などの入金記録を月別に確認できます。"
-        action={{ href: "/income/new", label: "収入を追加" }}
+        action={{
+          href: newHrefWithReturn("/income/new", returnTo),
+          label: "収入を追加",
+        }}
       />
       <Suspense
         fallback={
@@ -61,15 +74,17 @@ export default async function IncomePage({ searchParams }: IncomePageProps) {
         />
       </Suspense>
       <IncomeSummaryCard summary={summary} />
-      <TransactionList incomes={filteredIncomes} />
+      <TransactionList incomes={filteredIncomes} returnTo={returnTo} />
     </div>
   );
 }
 
 function TransactionList({
   incomes,
+  returnTo,
 }: {
   incomes: Awaited<ReturnType<typeof listIncomes>>;
+  returnTo: string;
 }) {
   if (incomes.length === 0) {
     return (
@@ -100,8 +115,8 @@ function TransactionList({
               {formatYen(item.amount)}
             </p>
             <TransactionRowActions
-              editHref={`/income/${item.id}/edit`}
-              deleteAction={deleteIncome.bind(null, item.id)}
+              editHref={editHrefWithReturn(`/income/${item.id}/edit`, returnTo)}
+              deleteAction={deleteIncome.bind(null, item.id, returnTo)}
               deleteConfirmMessage={`「${item.propertyName}」の収入（${item.incomeCategory.name}）を本当に削除してよろしいですか？\nこの操作は取り消せません。`}
             />
           </div>

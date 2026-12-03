@@ -6,9 +6,16 @@ import { DeleteRecordForm } from "@/components/forms/delete-record-form";
 import { FormActions } from "@/components/forms/form-actions";
 import { FormattedAmountInput } from "@/components/forms/formatted-amount-input";
 import { FormField } from "@/components/forms/form-field";
+import { ReturnToField } from "@/components/forms/return-to-field";
 
 type Category = { id: bigint; name: string };
 type Structure = { id: bigint; name: string };
+
+const fieldClass =
+  "w-full rounded-xl border border-[#dce2da] px-4 py-3 text-sm placeholder:font-extralight placeholder:text-[#c5ccc8]";
+
+const selectClass =
+  "w-full rounded-xl border border-[#dce2da] bg-white px-4 py-3 text-sm text-[#354a43]";
 
 type PropertyValues = {
   categoryId: bigint;
@@ -27,6 +34,7 @@ export function PropertyForm({
   categories,
   structures,
   cancelHref,
+  returnTo,
   submitLabel,
   defaultValues,
   deleteFormAction,
@@ -36,6 +44,7 @@ export function PropertyForm({
   categories: Category[];
   structures: Structure[];
   cancelHref: string;
+  returnTo?: string;
   submitLabel: string;
   defaultValues?: Partial<PropertyValues>;
   currentStructure?: { id: bigint; name: string };
@@ -47,6 +56,7 @@ export function PropertyForm({
   return (
     <div className="rounded-xl border border-[#dce2da] bg-white p-5">
     <form action={formAction} className="space-y-4">
+      {returnTo ? <ReturnToField returnTo={returnTo} /> : null}
       {state.error ? (
         <p className="rounded-lg bg-[#fff0f0] px-3 py-2 text-sm text-[#c45c5c]">{state.error}</p>
       ) : null}
@@ -56,13 +66,15 @@ export function PropertyForm({
             name="name"
             required
             defaultValue={defaultValues?.name}
-            className="w-full rounded-xl border border-[#dce2da] px-4 py-3 text-sm"
+            placeholder="西新宿ハイツ101"
+            className={fieldClass}
           />
         </FormField>
         <FormField label="月収（円）" name="monthlyRent" required>
           <FormattedAmountInput
             name="monthlyRent"
             defaultValue={defaultValues?.monthlyRent}
+            placeholder="85,000"
           />
         </FormField>
       </div>
@@ -71,7 +83,8 @@ export function PropertyForm({
           name="address"
           required
           defaultValue={defaultValues?.address}
-          className="w-full rounded-xl border border-[#dce2da] px-4 py-3 text-sm"
+          placeholder="東京都新宿区西新宿2-8-1"
+          className={fieldClass}
         />
       </FormField>
       <hr className="border-[#eceeed]" />
@@ -80,9 +93,12 @@ export function PropertyForm({
           <select
             name="categoryId"
             required
-            defaultValue={defaultValues?.categoryId?.toString()}
-            className="w-full rounded-xl border border-[#dce2da] bg-white px-4 py-3 text-sm"
+            defaultValue={defaultValues?.categoryId?.toString() ?? ""}
+            className={selectClass}
           >
+            <option value="" disabled>
+              選択してください
+            </option>
             {categories.map((c) => (
               <option key={String(c.id)} value={String(c.id)}>
                 {c.name}
@@ -94,9 +110,12 @@ export function PropertyForm({
           <select
             name="structureId"
             required
-            defaultValue={defaultValues?.structureId?.toString()}
-            className="w-full rounded-xl border border-[#dce2da] bg-white px-4 py-3 text-sm"
+            defaultValue={defaultValues?.structureId?.toString() ?? ""}
+            className={selectClass}
           >
+            <option value="" disabled>
+              選択してください
+            </option>
             {structureOptions.map((s) => (
               <option key={String(s.id)} value={String(s.id)}>
                 {s.name}
@@ -108,7 +127,8 @@ export function PropertyForm({
           <input
             name="postalCode"
             defaultValue={defaultValues?.postalCode ?? undefined}
-            className="w-full rounded-xl border border-[#dce2da] px-4 py-3 text-sm"
+            placeholder="160-0023"
+            className={fieldClass}
           />
         </FormField>
         <FormField label="部屋数" name="roomCount">
@@ -116,7 +136,8 @@ export function PropertyForm({
             name="roomCount"
             type="number"
             defaultValue={defaultValues?.roomCount ?? undefined}
-            className="w-full rounded-xl border border-[#dce2da] px-4 py-3 text-sm"
+            placeholder="8"
+            className={fieldClass}
           />
         </FormField>
         <FormField label="面積（㎡）" name="area">
@@ -125,7 +146,8 @@ export function PropertyForm({
             type="number"
             step="0.01"
             defaultValue={defaultValues?.area ?? undefined}
-            className="w-full rounded-xl border border-[#dce2da] px-4 py-3 text-sm"
+            placeholder="120.5"
+            className={fieldClass}
           />
         </FormField>
         <FormField label="築年数" name="buildingAge">
@@ -133,7 +155,8 @@ export function PropertyForm({
             name="buildingAge"
             type="number"
             defaultValue={defaultValues?.buildingAge ?? undefined}
-            className="w-full rounded-xl border border-[#dce2da] px-4 py-3 text-sm"
+            placeholder="15"
+            className={fieldClass}
           />
         </FormField>
       </div>

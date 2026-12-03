@@ -10,11 +10,17 @@ import {
   listPropertyNamesForUser,
 } from "@/lib/queries/lookups";
 import { getIncomeById } from "@/lib/queries/transactions";
+import { safeReturnTo } from "@/lib/return-to";
 
-type Props = { params: Promise<{ id: string }> };
+type Props = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ returnTo?: string }>;
+};
 
-export default async function EditIncomePage({ params }: Props) {
+export default async function EditIncomePage({ params, searchParams }: Props) {
   const { id } = await params;
+  const query = await searchParams;
+  const returnTo = safeReturnTo(query.returnTo, "/income");
   const incomeId = BigInt(id);
   const userId = await getCurrentUserId();
 
@@ -30,7 +36,7 @@ export default async function EditIncomePage({ params }: Props) {
   }
 
   const update = updateIncome.bind(null, incomeId);
-  const remove = deleteIncome.bind(null, incomeId);
+  const remove = deleteIncome.bind(null, incomeId, returnTo);
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
@@ -44,7 +50,8 @@ export default async function EditIncomePage({ params }: Props) {
         categories={categories}
         propertyNames={propertyNames}
         propertyRents={propertyRents}
-        cancelHref="/income"
+        cancelHref={returnTo}
+        returnTo={returnTo}
         deleteFormAction={remove}
         defaultValues={{
           incomeCategoryId: income.incomeCategoryId,

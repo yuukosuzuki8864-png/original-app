@@ -10,6 +10,11 @@ import {
   normalizePropertyTypeFilter,
 } from "@/lib/income-view";
 import { listProperties } from "@/lib/queries/properties";
+import {
+  buildReturnToPath,
+  editHrefWithReturn,
+  newHrefWithReturn,
+} from "@/lib/return-to";
 
 type PropertiesPageProps = {
   searchParams: Promise<{ type?: string }>;
@@ -22,6 +27,7 @@ export default async function PropertiesPage({
   const typeFilter = normalizePropertyTypeFilter(params.type);
   const properties = await listProperties();
   const filtered = filterPropertiesByType(properties, typeFilter);
+  const returnTo = buildReturnToPath("/properties", { type: params.type });
 
   return (
     <div className="mx-auto max-w-6xl space-y-5">
@@ -29,7 +35,10 @@ export default async function PropertiesPage({
         breadcrumb="物件管理"
         title="物件管理"
         description="所有物件の基本情報と想定家賃を一覧で確認・管理します。"
-        action={{ href: "/properties/new", label: "物件を追加" }}
+        action={{
+          href: newHrefWithReturn("/properties/new", returnTo),
+          label: "物件を追加",
+        }}
       />
       <Suspense
         fallback={
@@ -42,6 +51,7 @@ export default async function PropertiesPage({
         properties={filtered}
         totalCount={properties.length}
         typeFilter={typeFilter}
+        returnTo={returnTo}
       />
     </div>
   );
@@ -51,10 +61,12 @@ function PropertyGrid({
   properties,
   totalCount,
   typeFilter,
+  returnTo,
 }: {
   properties: Awaited<ReturnType<typeof listProperties>>;
   totalCount: number;
   typeFilter: PropertyTypeFilter;
+  returnTo: string;
 }) {
   if (totalCount === 0) {
     return (
@@ -72,13 +84,15 @@ function PropertyGrid({
     );
   }
 
-  return <PropertyTable properties={properties} />;
+  return <PropertyTable properties={properties} returnTo={returnTo} />;
 }
 
 function PropertyTable({
   properties,
+  returnTo,
 }: {
   properties: Awaited<ReturnType<typeof listProperties>>;
+  returnTo: string;
 }) {
   return (
     <div className="overflow-x-auto rounded-xl border border-[#dce2da] bg-white">
@@ -105,8 +119,8 @@ function PropertyTable({
               <td className="hidden px-4 py-3 md:table-cell">{p.roomCount ?? "—"}</td>
               <td className="px-4 py-3">
                 <TransactionRowActions
-                  editHref={`/properties/${p.id}/edit`}
-                  deleteAction={deleteProperty.bind(null, p.id)}
+                  editHref={editHrefWithReturn(`/properties/${p.id}/edit`, returnTo)}
+                  deleteAction={deleteProperty.bind(null, p.id, returnTo)}
                   deleteConfirmMessage={`「${p.name}」を本当に削除してよろしいですか？\nこの操作は取り消せません。`}
                 />
               </td>

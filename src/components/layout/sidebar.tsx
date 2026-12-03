@@ -17,10 +17,13 @@ const iconMap = {
 export function Sidebar({ pathname }: { pathname: string }) {
   return (
     <aside className="hidden min-h-screen w-[248px] shrink-0 flex-col gap-12 overflow-hidden bg-[#eaf5e6] px-[22px] pt-9 lg:flex">
-      <div className="flex items-center gap-4 pl-[18px]">
-        <Home className="h-8 w-8 text-[#426c4c]" strokeWidth={1.75} />
-        <span className="text-[27px] tracking-wide text-[#426c4c]">HOME</span>
-      </div>
+      <Link
+        href="/"
+        className="flex items-center gap-4 rounded-xl pl-[18px] pr-2 py-2 text-[#426c4c] transition-colors hover:bg-[#dcecd6]/60"
+      >
+        <Home className="h-8 w-8 shrink-0" strokeWidth={1.75} />
+        <span className="text-[27px] tracking-wide">HOME</span>
+      </Link>
       <nav className="flex flex-col gap-2.5">
         {NAV_ITEMS.map((item) => {
           const active =

@@ -25,9 +25,10 @@ export function PropertyPreview({ properties }: { properties: PropertyCard[] }) 
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         {properties.map((p) => (
-          <article
+          <Link
             key={String(p.id)}
-            className="rounded-xl border border-[#dce2da] p-4"
+            href={`/properties/${p.id}/edit`}
+            className="block rounded-xl border border-[#dce2da] p-4 transition-colors hover:border-[#65966a]/50 hover:bg-[#f9fcf7]"
           >
             <span className="inline-block rounded-full bg-[#dcecd6] px-2.5 py-1 text-[13px] font-medium text-[#426c4c]">
               {p.category.name}
@@ -35,7 +36,7 @@ export function PropertyPreview({ properties }: { properties: PropertyCard[] }) 
             <h3 className="mt-2 text-lg font-bold">{p.name}</h3>
             <p className="text-sm font-extralight text-[#354a43]">{p.address}</p>
             <p className="mt-2 text-xl font-bold">{formatYen(p.monthlyRent)}/月</p>
-          </article>
+          </Link>
         ))}
       </div>
     </section>

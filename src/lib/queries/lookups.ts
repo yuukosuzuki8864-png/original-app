@@ -5,6 +5,8 @@ import {
   PROPERTY_CATEGORY_NAMES,
   STRUCTURE_NAMES,
 } from "@/lib/constants";
+import { sortPropertyNames } from "@/lib/property-name-order";
+import { fetchPropertiesForUser } from "@/lib/queries/properties";
 import { prisma } from "@/lib/prisma";
 
 export async function listCategories() {
@@ -36,12 +38,8 @@ export async function listStructures() {
 }
 
 export async function listPropertyMonthlyRentsForUser(userId: string) {
-  const rows = await prisma.property.findMany({
-    where: { userId },
-    select: { name: true, monthlyRent: true },
-    orderBy: { name: "asc" },
-  });
-  return rows;
+  const properties = await fetchPropertiesForUser(userId);
+  return properties.map((p) => ({ name: p.name, monthlyRent: p.monthlyRent }));
 }
 
 export async function listIncomeCategories() {
@@ -73,12 +71,8 @@ export async function listPaymentCategories() {
 }
 
 export async function listPropertyNamesForUser(userId: string) {
-  const rows = await prisma.property.findMany({
-    where: { userId },
-    select: { name: true },
-    orderBy: { name: "asc" },
-  });
-  return rows.map((r) => r.name);
+  const properties = await fetchPropertiesForUser(userId);
+  return properties.map((p) => p.name);
 }
 
 export type LastMonthPaymentAmount = {

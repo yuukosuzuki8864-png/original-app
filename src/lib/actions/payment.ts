@@ -7,6 +7,9 @@ import { getCurrentUserProfile } from "@/lib/queries/user";
 import { assertUserPropertyName } from "@/lib/actions/validate-property";
 import { parseAmountInput, parseDateInput, parseYearMonthInput } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
+import { returnToFromForm, safeReturnTo } from "@/lib/return-to";
+
+const EXPENSES_LIST = "/expenses";
 
 export type ActionState = { error?: string };
 
@@ -74,7 +77,7 @@ export async function createPayment(
 
   revalidatePath("/expenses");
   revalidatePath("/");
-  redirect("/expenses");
+  redirect(returnToFromForm(formData, EXPENSES_LIST));
 }
 
 export async function updatePayment(
@@ -115,13 +118,13 @@ export async function updatePayment(
 
   revalidatePath("/expenses");
   revalidatePath("/");
-  redirect("/expenses");
+  redirect(returnToFromForm(formData, EXPENSES_LIST));
 }
 
-export async function deletePayment(id: bigint) {
+export async function deletePayment(id: bigint, returnTo?: string) {
   const userId = await getCurrentUserId();
   await prisma.payment.deleteMany({ where: { id, userId } });
   revalidatePath("/expenses");
   revalidatePath("/");
-  redirect("/expenses");
+  redirect(safeReturnTo(returnTo, EXPENSES_LIST));
 }

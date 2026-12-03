@@ -2,8 +2,13 @@ import { PropertyForm } from "@/components/forms/property-form";
 import { PageHeader } from "@/components/layout/page-header";
 import { createProperty } from "@/lib/actions/properties";
 import { listCategories, listStructures } from "@/lib/queries/lookups";
+import { safeReturnTo } from "@/lib/return-to";
 
-export default async function NewPropertyPage() {
+type Props = { searchParams: Promise<{ returnTo?: string }> };
+
+export default async function NewPropertyPage({ searchParams }: Props) {
+  const query = await searchParams;
+  const returnTo = safeReturnTo(query.returnTo, "/properties");
   const [categories, structures] = await Promise.all([
     listCategories(),
     listStructures(),
@@ -20,7 +25,8 @@ export default async function NewPropertyPage() {
         action={createProperty}
         categories={categories}
         structures={structures}
-        cancelHref="/properties"
+        cancelHref={returnTo}
+        returnTo={returnTo}
         submitLabel="登録"
       />
     </div>

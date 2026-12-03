@@ -6,6 +6,9 @@ import { getCurrentUserId } from "@/lib/auth/session";
 import { getCurrentUserProfile } from "@/lib/queries/user";
 import { parseAmountInput } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
+import { returnToFromForm, safeReturnTo } from "@/lib/return-to";
+
+const PROPERTIES_LIST = "/properties";
 
 export type ActionState = { error?: string };
 
@@ -46,7 +49,7 @@ export async function createProperty(
 
   revalidatePath("/properties");
   revalidatePath("/");
-  redirect("/properties");
+  redirect(returnToFromForm(formData, PROPERTIES_LIST));
 }
 
 export async function updateProperty(
@@ -71,13 +74,13 @@ export async function updateProperty(
 
   revalidatePath("/properties");
   revalidatePath("/");
-  redirect("/properties");
+  redirect(returnToFromForm(formData, PROPERTIES_LIST));
 }
 
-export async function deleteProperty(id: bigint) {
+export async function deleteProperty(id: bigint, returnTo?: string) {
   const userId = await getCurrentUserId();
   await prisma.property.deleteMany({ where: { id, userId } });
   revalidatePath("/properties");
   revalidatePath("/");
-  redirect("/properties");
+  redirect(safeReturnTo(returnTo, PROPERTIES_LIST));
 }

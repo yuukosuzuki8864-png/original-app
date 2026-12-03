@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FormField } from "@/components/forms/form-field";
+import { sortPropertyNames } from "@/lib/property-name-order";
 
 export function PropertyNameSelect({
   propertyNames,
@@ -37,7 +38,10 @@ export function PropertyNameSelect({
     );
   }
 
-  const options = mergeDefaultOption(propertyNames, defaultValue ?? value);
+  const options = mergeDefaultOption(
+    sortPropertyNames(propertyNames),
+    defaultValue ?? value,
+  );
   const controlled = value !== undefined;
 
   return (

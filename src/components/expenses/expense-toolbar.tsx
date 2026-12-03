@@ -10,6 +10,7 @@ import {
   parseMonthSearchParam,
   targetMonthKey,
 } from "@/lib/format";
+import { sortPropertyNames } from "@/lib/property-name-order";
 
 export function ExpenseToolbar({
   monthParam,
@@ -24,6 +25,7 @@ export function ExpenseToolbar({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const selectedMonth = parseMonthSearchParam(monthParam);
+  const orderedPropertyNames = sortPropertyNames(propertyNames);
 
   function pushView(nextMonth: Date, nextProperty: string) {
     const params = new URLSearchParams(searchParams.toString());
@@ -90,7 +92,7 @@ export function ExpenseToolbar({
           className="max-w-[12rem] min-w-[9rem] rounded-lg border border-[#dce2da] bg-white px-3 py-2 text-sm font-medium text-[#354a43] shadow-sm"
         >
           <option value={ALL_PROPERTIES_LABEL}>{ALL_PROPERTIES_LABEL}</option>
-          {propertyNames.map((name) => (
+          {orderedPropertyNames.map((name) => (
             <option key={name} value={name}>
               {name}
             </option>

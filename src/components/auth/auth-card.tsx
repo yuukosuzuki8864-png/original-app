@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
+import { PasswordField } from "@/components/forms/password-input";
 import type { AuthState } from "@/lib/auth/actions";
 import { Home } from "lucide-react";
 
@@ -12,6 +13,7 @@ type AuthCardProps = {
   submitLabel: string;
   alternate: { href: string; label: string; linkText: string };
   extraFields?: React.ReactNode;
+  passwordAutoComplete?: "current-password" | "new-password";
 };
 
 export function AuthCard({
@@ -21,6 +23,7 @@ export function AuthCard({
   submitLabel,
   alternate,
   extraFields,
+  passwordAutoComplete = "current-password",
 }: AuthCardProps) {
   const [state, formAction, pending] = useActionState(action, {});
 
@@ -42,16 +45,11 @@ export function AuthCard({
             placeholder="owner@example.com"
           />
         </label>
-        <label className="block space-y-1.5">
-          <span className="text-sm font-medium text-[#426c4c]">パスワード</span>
-          <input
-            name="password"
-            type="password"
-            required
-            autoComplete="current-password"
-            className="w-full rounded-xl border border-[#dce2da] px-4 py-3 text-sm outline-none focus:border-[#65966a]"
-          />
-        </label>
+        <PasswordField
+          name="password"
+          label="パスワード"
+          autoComplete={passwordAutoComplete}
+        />
         {state.error ? (
           <p className="rounded-lg bg-[#fff0f0] px-3 py-2 text-sm text-[#c45c5c]">{state.error}</p>
         ) : null}

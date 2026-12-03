@@ -4,11 +4,17 @@ import { PageHeader } from "@/components/layout/page-header";
 import { deleteProperty, updateProperty } from "@/lib/actions/properties";
 import { listCategories, listStructures } from "@/lib/queries/lookups";
 import { getPropertyById } from "@/lib/queries/properties";
+import { safeReturnTo } from "@/lib/return-to";
 
-type Props = { params: Promise<{ id: string }> };
+type Props = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ returnTo?: string }>;
+};
 
-export default async function EditPropertyPage({ params }: Props) {
+export default async function EditPropertyPage({ params, searchParams }: Props) {
   const { id } = await params;
+  const query = await searchParams;
+  const returnTo = safeReturnTo(query.returnTo, "/properties");
   const propertyId = BigInt(id);
   const [property, categories, structures] = await Promise.all([
     getPropertyById(propertyId),
@@ -21,7 +27,7 @@ export default async function EditPropertyPage({ params }: Props) {
   }
 
   const update = updateProperty.bind(null, propertyId);
-  const remove = deleteProperty.bind(null, propertyId);
+  const remove = deleteProperty.bind(null, propertyId, returnTo);
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
@@ -34,7 +40,8 @@ export default async function EditPropertyPage({ params }: Props) {
         action={update}
         categories={categories}
         structures={structures}
-        cancelHref="/properties"
+        cancelHref={returnTo}
+        returnTo={returnTo}
         submitLabel="保存"
         deleteFormAction={remove}
         currentStructure={property.structure}
