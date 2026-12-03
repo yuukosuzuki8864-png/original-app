@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
+import { headers } from "next/headers";
 
 const TOKEN_BYTES = 32;
 const TOKEN_TTL_MS = 60 * 60 * 1000;
@@ -16,7 +17,6 @@ export function passwordResetExpiresAt(): Date {
 }
 
 export async function resolveRequestOrigin(): Promise<string> {
-  const { headers } = await import("next/headers");
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host");
   if (!host) {

@@ -3,6 +3,14 @@
 import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import {
+  buildPasswordResetUrl,
+  createPasswordResetToken,
+  hashPasswordResetToken,
+  passwordResetExpiresAt,
+  resolveRequestOrigin,
+} from "@/lib/auth/password-reset";
+import { sendPasswordResetEmail } from "@/lib/auth/send-password-reset-email";
 import { getSessionUserId, SESSION_COOKIE } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
 
@@ -168,15 +176,6 @@ export async function requestPasswordReset(
   const user = await prisma.user.findUnique({ where: { email } });
 
   if (user) {
-    const {
-      buildPasswordResetUrl,
-      createPasswordResetToken,
-      hashPasswordResetToken,
-      passwordResetExpiresAt,
-      resolveRequestOrigin,
-    } = await import("@/lib/auth/password-reset");
-    const { sendPasswordResetEmail } = await import("@/lib/auth/send-password-reset-email");
-
     const token = createPasswordResetToken();
     const tokenHash = hashPasswordResetToken(token);
     const expiresAt = passwordResetExpiresAt();
@@ -222,7 +221,6 @@ export async function resetPasswordWithToken(
     return { error: "パスワード（確認）が一致しません。" };
   }
 
-  const { hashPasswordResetToken } = await import("@/lib/auth/password-reset");
   const tokenHash = hashPasswordResetToken(token);
 
   const record = await prisma.passwordResetToken.findUnique({
@@ -238,13 +236,13 @@ export async function resetPasswordWithToken(
   }
 
   const passwordHash = await bcrypt.hash(newPassword, 10);
-  await prisma.$transaction([
-    prisma.user.update({
+  await prisma.$transaction(async (tx) => {
+    await tx.user.update({
       where: { id: record.userId },
       data: { passwordHash },
-    }),
-    prisma.passwordResetToken.deleteMany({ where: { userId: record.userId } }),
-  ]);
+    });
+    await tx.passwordResetToken.deleteMany({ where: { userId: record.userId } });
+  });
 
   return {
     success: "パスワードを再設定しました。新しいパスワードでログインしてください。",
