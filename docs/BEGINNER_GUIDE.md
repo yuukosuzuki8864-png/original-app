@@ -47,7 +47,6 @@ flowchart LR
 | スタイル | Tailwind CSS 4 | Figmaの色・余白を再現 |
 | DBアクセス | Prisma 7 + `@prisma/adapter-pg` | 型安全なSQL |
 | ホスティングDB | Supabase（PostgreSQL） | 本番データ保存 |
-| クライアントSDK | `@supabase/supabase-js` | 将来の認証連携用 |
 | PWA | Serwist（`@serwist/next`） | オフラインキャッシュ（本番） |
 | アイコン | lucide-react | ナビゲーションアイコン |
 
@@ -224,8 +223,8 @@ flowchart TD
 | 項目 | 状態 |
 |------|------|
 | ER図の `user` テーブル | DBに作成済み |
-| ログイン画面 | 未実装（学習用にデモユーザー固定） |
-| データ取得 | `DEMO_USER_ID`（seed と同じ UUID）でフィルタ |
+| ログイン画面 | 実装 |
+| データ取得 | ログイン中ユーザーの userId でフィルタ（シードユーザーは owner@example.com / demo）|
 
 本番運用では **Supabase Auth** と `user` / `profiles` を同期する構成への拡張を推奨します。
 

@@ -4,6 +4,7 @@
  */
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
+import bcrypt from "bcryptjs";
 import { Pool } from "pg";
 import { PrismaClient } from "../generated/prisma/client";
 
@@ -19,6 +20,7 @@ const prisma = new PrismaClient({ adapter });
 
 const DEMO_USER_ID = "00000000-0000-4000-8000-000000000001";
 const DEMO_EMAIL = "owner@example.com";
+const DEMO_PASSWORD = "demo";
 const DEMO_USER_NAME = "山田太郎";
 
 async function wipeAllErTables() {
@@ -36,11 +38,13 @@ async function wipeAllErTables() {
 async function main() {
   await wipeAllErTables();
 
+  const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
+
   const user = await prisma.user.create({
     data: {
       id: DEMO_USER_ID,
       email: DEMO_EMAIL,
-      passwordHash: "$2a$10$placeholder_hashed_password",
+      passwordHash,
       profile: {
         create: {
           userName: DEMO_USER_NAME,

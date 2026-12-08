@@ -30,7 +30,7 @@ export async function signIn(
   formData: FormData,
 ): Promise<AuthState> {
   const email = String(formData.get("email") ?? "").trim();
-  const password = String(formData.get("password") ?? "");
+  const password = String(formData.get("password") ?? "").trim();
 
   if (!email || !password) {
     return { error: "メールアドレスとパスワードを入力してください。" };
@@ -65,7 +65,7 @@ export async function signUp(
   formData: FormData,
 ): Promise<AuthState> {
   const email = String(formData.get("email") ?? "").trim();
-  const password = String(formData.get("password") ?? "");
+  const password = String(formData.get("password") ?? "").trim();
   const userName = String(formData.get("userName") ?? "").trim();
 
   if (!email || !password || !userName) {
