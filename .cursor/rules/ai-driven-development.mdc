@@ -1,0 +1,28 @@
+---
+description: AI駆動開発コース向け — MCP とエージェントの使い方
+alwaysApply: false
+---
+
+# MCP と Cursor Rules（受講用）
+
+## プロジェクト MCP（`.cursor/mcp.json`）
+
+| サーバー | 用途 |
+|----------|------|
+| **figma** | デザイン読み取り・実装の照合 |
+| **supabase** | スキーマ確認・SQL・ログ（read_only） |
+| **github** | Issue / PR / リポジトリ参照 |
+
+## GitHub MCP の認証
+
+1. GitHub で fine-grained PAT を作成（対象リポジトリ + 必要な read 権限）。
+2. **Cursor を起動する前**に `GITHUB_PAT` を環境変数に設定（Windows: ユーザー環境変数または `setx`）。
+3. Cursor を再起動し、Settings → MCP で `github` が緑であることを確認。
+
+トークンは **`.cursor/mcp.json` に直書きしない**（`${env:GITHUB_PAT}` のみ）。
+
+## エージェントへの依頼例
+
+- 「GitHub MCP で open PR の CI 失敗を要約して」
+- 「Supabase MCP で `property` テーブル一覧を確認して seed と比較」
+- 「Figma のホーム画面と `finance-summary.tsx` の余白差分」

@@ -2,6 +2,17 @@
 
 FigmaデザインとER図に基づく、**Next.js + TypeScript + Tailwind CSS + Supabase (PostgreSQL) + Prisma** の物件・収支管理アプリです。
 
+## 要件定義
+
+| 項目 | 内容 |
+|------|------|
+| **対象ユーザー** | 賃貸物件を複数持つ個人オーナー |
+| **課題** | 物件・収入・支出がバラバラで、月次の収支把握に手間がかかる |
+| **目的** | 物件情報と入出金を一か所で管理し、月次収支をすぐ確認できるようにする |
+| **独自要素** | Figma準拠UIに加え、自前認証・Prisma CRUD、OpenAI 連携の AI アドバイザー |
+
+詳細な画面・DB の説明は [docs/BEGINNER_GUIDE.md](docs/BEGINNER_GUIDE.md) §1 を参照。
+
 ## クイックスタート
 
 | 手順 | コマンド |
@@ -83,14 +94,31 @@ GitHub (main) ──デプロイ──► Vercel (Next.js)
 
 ### 受け入れチェック（自分用）
 
-- [ ] デモ URL がログイン画面（HOME）を表示する
-- [ ] `owner@example.com` / `demo` でログインできる
-- [ ] ホームに月次収支・物件プレビューが表示される
-- [ ] `/properties` `/income` `/expenses` を一通り開ける
+- [x] デモ URL がログイン画面（HOME）を表示する
+- [x] `owner@example.com` / `demo` でログインできる
+- [x] ホームに月次収支・物件プレビューが表示される
+- [x] `/properties` `/income` `/expenses` を一通り開ける
 
 ## ドキュメント
 
 初学者向けの詳細説明（図・表多め）は [docs/BEGINNER_GUIDE.md](docs/BEGINNER_GUIDE.md) を参照してください。
+
+### AI駆動開発（Cursor / Claude Code）
+
+| 種別 | 場所 | 内容 |
+|------|------|------|
+| **Cursor rules** | `.cursor/rules/original-app.mdc` | スタック・Prisma のみ DB・認証の前提 |
+| **MCP** | `.cursor/mcp.json` | Figma / Supabase（read-only）/ **GitHub** |
+| **Claude Code スラッシュ** | `.claude/commands/*.md` | レビュー用カスタムコマンド（3本） |
+
+**GitHub MCP の設定（提出時の説明用）**
+
+1. GitHub で [Personal Access Token](https://github.com/settings/tokens)（Classic または fine-grained）を発行し、`repo` 読み取り以上の権限を付与する。
+2. Windows のユーザー環境変数に `GITHUB_PAT` を登録する（**リポジトリにコミットしない**）。
+3. Cursor を**再起動**し、**Settings → MCP**（または Customize → MCPs）で `github` が緑／有効でツール数が表示されることを確認する（例: github · 28 tools）。
+4. リポジトリの接続定義は `.cursor/mcp.json` の `github` ブロック（`Authorization: Bearer ${env:GITHUB_PAT}`）。
+
+アプリの Next.js ランタイムは MCP を使いません。開発時の Cursor / Claude Code 向けの設定です。
 
 ## 主な機能
 
@@ -99,6 +127,7 @@ GitHub (main) ──デプロイ──► Vercel (Next.js)
 - AIアドバイザー（ルールベースの簡易回答 + ベータUI）
 - レスポンシブ（PC: サイドバー / スマホ: 下部タブ）
 - PWA（本番ビルド時に Service Worker を生成）
+- OpenAI（OPENAI_API_KEY）
 
 ## 参照リンク
 

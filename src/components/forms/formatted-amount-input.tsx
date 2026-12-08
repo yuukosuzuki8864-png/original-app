@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 export function formatAmountDigits(digits: string): string {
   if (!digits) return "";
@@ -28,15 +28,13 @@ export function FormattedAmountInput({
       ? String(defaultValue)
       : "";
 
-  const [display, setDisplay] = useState(
-    formatAmountDigits(isControlled ? controlledDigits : initialDigits),
+  const [uncontrolledDisplay, setUncontrolledDisplay] = useState(
+    formatAmountDigits(initialDigits),
   );
 
-  useEffect(() => {
-    if (isControlled) {
-      setDisplay(formatAmountDigits(controlledDigits));
-    }
-  }, [controlledDigits, isControlled]);
+  const display = isControlled
+    ? formatAmountDigits(controlledDigits)
+    : uncontrolledDisplay;
 
   return (
     <input
@@ -50,7 +48,9 @@ export function FormattedAmountInput({
       className="w-full rounded-xl border border-[#dce2da] px-4 py-3 text-sm placeholder:font-extralight placeholder:text-[#c5ccc8]"
       onChange={(event) => {
         const digits = event.target.value.replace(/\D/g, "");
-        setDisplay(formatAmountDigits(digits));
+        if (!isControlled) {
+          setUncontrolledDisplay(formatAmountDigits(digits));
+        }
         onDigitsChange?.(digits);
       }}
     />

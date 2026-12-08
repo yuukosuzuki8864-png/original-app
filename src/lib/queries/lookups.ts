@@ -5,7 +5,6 @@ import {
   PROPERTY_CATEGORY_NAMES,
   STRUCTURE_NAMES,
 } from "@/lib/constants";
-import { sortPropertyNames } from "@/lib/property-name-order";
 import { fetchPropertiesForUser } from "@/lib/queries/properties";
 import { prisma } from "@/lib/prisma";
 

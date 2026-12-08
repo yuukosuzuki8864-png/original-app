@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Serwist / build 由来の Service Worker（手編集しない）
+    "public/sw.js",
   ]),
 ]);
 

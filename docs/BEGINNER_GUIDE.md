@@ -173,14 +173,20 @@ erDiagram
 
 ## 5. 環境変数
 
+DB は **Supabase 上の PostgreSQL** ですが、アプリからは **Prisma（`DATABASE_URL`）のみ** 接続します。Supabase JS クライアント用の `NEXT_PUBLIC_SUPABASE_*` は使いません。
+
 | 変数名 | 必須 | 説明 |
 |--------|------|------|
 | `DATABASE_URL` | ○ | アプリ実行時の Postgres 接続文字列 |
 | `DIRECT_URL` | ○ | Prisma Migrate 用（通常は同じホスト） |
-| `NEXT_PUBLIC_SUPABASE_URL` | ○ | Supabase プロジェクト URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ○ | 公開キー（ブラウザ用） |
+| `OPENAI_API_KEY` | △ | AIアドバイザーの LLM 応答（未設定時はルールベースのみ） |
+| `OPENAI_MODEL` | — | 任意。省略時は `gpt-4o-mini` |
+| `NEXT_PUBLIC_APP_URL` | — | 任意。パスワード再設定リンクのベース URL |
+| `PASSWORD_RESET_WEBHOOK_URL` | — | 任意。本番で再設定メールを Webhook 送信する場合 |
 
 テンプレート: リポジトリ直下の `.env.example`
+
+**AI駆動開発（Cursor）**: `.cursor/mcp.json`（Figma / Supabase / GitHub MCP）と `.cursor/rules/`。GitHub MCP は環境変数 `GITHUB_PAT` を Cursor 起動前に設定します（アプリの `.env` には不要）。
 
 ---
 
@@ -249,7 +255,7 @@ flowchart TD
 | 画面に数字が出ない | `npm run db:seed` を実行したか |
 | Prisma接続エラー（SSL） | `.env` の URL パラメータと `lib/prisma.ts` の Pool 設定 |
 | PWAが効かない | `npm run build` → `npm run start` で本番相当を確認 |
-| REST API 401 | 匿名キーでは一部メタデータ取得不可。アプリは Prisma 直結を使用 |
+| AIが常に定型文のみ | `.env` に `OPENAI_API_KEY` を設定したか |
 
 ---
 
