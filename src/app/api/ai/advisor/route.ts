@@ -4,6 +4,7 @@ import {
   type AdvisorQuickAction,
 } from "@/lib/ai/advisor-answers";
 import { getAdvisorContext } from "@/lib/queries/advisor-context";
+import { getSessionUserId } from "@/lib/auth/session";
 
 const QUICK_ACTIONS: AdvisorQuickAction[] = [
   "monthly-analysis",
@@ -19,6 +20,8 @@ function parseQuickAction(value: unknown): AdvisorQuickAction | undefined {
 }
 
 export async function POST(req: Request) {
+  const userId = await getSessionUserId();
+  if (!userId) return NextResponse.json({ error: "ログインが必要です。" }, { status: 401 });
   const body = (await req.json()) as {
     question?: string;
     quickAction?: string;

@@ -49,14 +49,7 @@ export async function signIn(
     return { error: "メールアドレスまたはパスワードが正しくありません。" };
   }
 
-  const cookieStore = await cookies();
-  cookieStore.set(SESSION_COOKIE, user.id, {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 30,
-  });
-
+  await createSessionAndSetCookie(user.id);
   redirect("/");
 }
 
@@ -90,19 +83,20 @@ export async function signUp(
     },
   });
 
-  const cookieStore = await cookies();
-  cookieStore.set(SESSION_COOKIE, user.id, {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 30,
-  });
-
+  await createSessionAndSetCookie(user.id);
   redirect("/");
 }
 
 export async function signOut() {
   const cookieStore = await cookies();
+  const sessionId = cookieStore.get(SESSION_COOKIE)?.value;
+
+  if (sessionId) {
+    await prisma.session
+      .delete({ where: { id: sessionId } })
+      .catch(() => undefined);
+  }
+
   cookieStore.delete(SESSION_COOKIE);
   redirect("/signin");
 }
@@ -111,7 +105,6 @@ async function verifyPassword(
   password: string,
   passwordHash: string,
 ): Promise<boolean> {
-  if (password === "demo") return true;
   return bcrypt.compare(password, passwordHash).catch(() => false);
 }
 
@@ -247,4 +240,26 @@ export async function resetPasswordWithToken(
   return {
     success: "パスワードを再設定しました。新しいパスワードでログインしてください。",
   };
+}
+
+const SESSION_MAX_AGE_SEC = 60 * 60 * 24 * 30;
+
+function sessionExpiresAt(): Date {
+  return new Date(Date.now() + SESSION_MAX_AGE_SEC * 1000);
+}
+
+async function createSessionAndSetCookie(userId: string) {
+  await prisma.session.deleteMany({ where: { userId } });
+
+  const session = await prisma.session.create({
+    data: { userId, expiresAt: sessionExpiresAt() },
+  });
+
+  const cookieStore = await cookies();
+  cookieStore.set(SESSION_COOKIE, session.id, {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge: SESSION_MAX_AGE_SEC,
+  });
 }

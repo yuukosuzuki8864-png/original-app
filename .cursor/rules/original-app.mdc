@@ -7,6 +7,6 @@ alwaysApply: true
 
 - **Next.js 16 App Router** + React 19 + Tailwind 4。Next の挙動は `node_modules/next/dist/docs/` を参照（訓練データと乖離あり）。
 - **DB**: Supabase PostgreSQL だがアクセスは **Prisma のみ**（`src/lib/prisma.ts`）。`NEXT_PUBLIC_SUPABASE_*` や Supabase JS クライアントは使わない。
-- **認証**: 自前セッション Cookie（`src/lib/auth/`）。データ操作は `getCurrentUserId()` で userId フィルタ。
+- **認証**: 自前セッション（`src/lib/auth/`）。Cookie には `session` テーブルの ID のみ。`getSessionUserId()` で DB 照合、データ操作は `getCurrentUserId()`（未ログインは redirect）。シード試用は `owner@example.com` / `demo`（bcrypt のみ。パスワードバイパスなし）。
 - **生成物**: `public/sw.js` は Serwist のビルド出力。手編集・Lint 対象にしない（`eslint.config.mjs` で ignore）。
-- **秘密情報**: コミットしない。`.env` は `.env.example` をテンプレにする。デモ用 `demo` パスワードは `verifyPassword` の開発用例外のみ。
+- **秘密情報**: コミットしない。`.env` は `.env.example` をテンプレにする。
