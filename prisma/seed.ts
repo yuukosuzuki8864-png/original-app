@@ -7,6 +7,18 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import bcrypt from "bcryptjs";
 import { Pool } from "pg";
 import { PrismaClient } from "../generated/prisma/client";
+import {
+  addMonthsToTargetMonth,
+  currentTargetMonth,
+  monthRange,
+} from "../src/lib/format";
+
+/** ローカル暦の年月の「N日」を Postgres DATE 用の UTC 日付として作る（アプリ本体と同じ） */
+function utcDateInLocalCalendarMonth(base: Date, day: number): Date {
+  const y = base.getFullYear();
+  const m = base.getMonth();
+  return new Date(Date.UTC(y, m, day));
+}
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) throw new Error("DATABASE_URL is required");
@@ -89,14 +101,14 @@ async function main() {
     where: { name: "鉄筋コンクリート造" },
   });
 
-  // --- property（物件）Figma: ハイツ１ 70,000 / ハイツ2 130,000 ---
+  // --- property（物件）Figma: ハイツ１ 70,000 / ホームA 130,000 ---
   await prisma.property.createMany({
     data: [
       {
         userId: user.id,
         userName: displayName,
         categoryId: categoryApartment.id,
-        structureId: structureWood.id,
+        structureId: structureRc.id,
         name: "ハイツ１",
         address: "東京都千代田区○○1-1",
         monthlyRent: 70000,
@@ -109,8 +121,8 @@ async function main() {
         userId: user.id,
         userName: displayName,
         categoryId: categoryHouse.id,
-        structureId: structureRc.id,
-        name: "ハイツ2",
+        structureId: structureWood.id,
+        name: "ホームA",
         address: "東京都千代田区○○1-2",
         monthlyRent: 130000,
         roomCount: 6,
@@ -140,8 +152,9 @@ async function main() {
   const paymentFixedAssetTax = paymentCategories[3]!;
 
   const now = new Date();
-  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-  const prevMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const monthStart = currentTargetMonth(now);
+  const prevMonthStart = addMonthsToTargetMonth(monthStart, -1);
+  const { start: monthRangeStart, end: monthRangeEnd } = monthRange(now);
 
   // --- income（今月 220,000 円 = Figma 収支サマリー）---
   await prisma.income.createMany({
@@ -153,7 +166,7 @@ async function main() {
         amount: 70000,
         propertyName: "ハイツ１",
         targetMonth: monthStart,
-        receivedAt: new Date(now.getFullYear(), now.getMonth(), 5),
+        receivedAt: utcDateInLocalCalendarMonth(now, 5),
         memo: "当月分家賃",
       },
       {
@@ -161,9 +174,9 @@ async function main() {
         userName: displayName,
         incomeCategoryId: incomeRent.id,
         amount: 150000,
-        propertyName: "ハイツ2",
+        propertyName: "ホームA",
         targetMonth: monthStart,
-        receivedAt: new Date(now.getFullYear(), now.getMonth(), 7),
+        receivedAt: utcDateInLocalCalendarMonth(now, 7),
         memo: "当月分家賃",
       },
       {
@@ -171,9 +184,12 @@ async function main() {
         userName: displayName,
         incomeCategoryId: incomeKeyMoney.id,
         amount: 110000,
-        propertyName: "ハイツ2",
+        propertyName: "ホームA",
         targetMonth: prevMonthStart,
-        receivedAt: new Date(now.getFullYear(), now.getMonth() - 1, 20),
+        receivedAt: utcDateInLocalCalendarMonth(
+          new Date(now.getFullYear(), now.getMonth() - 1, 1),
+          20,
+        ),
         memo: "更新料",
       },
     ],
@@ -189,7 +205,7 @@ async function main() {
         amount: 30000,
         propertyName: "ハイツ１",
         targetMonth: monthStart,
-        paidAt: new Date(now.getFullYear(), now.getMonth(), 10),
+        paidAt: utcDateInLocalCalendarMonth(now, 10),
         payee: "修繕業者A",
         memo: "共用部塗装",
       },
@@ -198,11 +214,11 @@ async function main() {
         userName: displayName,
         paymentCategoryId: paymentFixedAssetTax.id,
         amount: 40000,
-        propertyName: "ハイツ2",
+        propertyName: "ホームA",
         targetMonth: monthStart,
-        paidAt: new Date(now.getFullYear(), now.getMonth(), 15),
+        paidAt: utcDateInLocalCalendarMonth(now, 15),
         payee: "千代田区",
-        memo: "固定資産税（按分）",
+        memo: "固定資産税（共有分）",
       },
       {
         userId: user.id,
@@ -211,7 +227,7 @@ async function main() {
         amount: 30000,
         propertyName: "ハイツ１",
         targetMonth: monthStart,
-        paidAt: new Date(now.getFullYear(), now.getMonth(), 25),
+        paidAt: utcDateInLocalCalendarMonth(now, 25),
         payee: "管理会社B",
         memo: "管理委託料",
       },
@@ -222,10 +238,16 @@ async function main() {
 
   const summary = await prisma.$transaction(async (tx) => {
     const incomes = await tx.income.findMany({
-      where: { targetMonth: monthStart, userId: user.id },
+      where: {
+        userId: user.id,
+        targetMonth: { gte: monthRangeStart, lte: monthRangeEnd },
+      },
     });
     const payments = await tx.payment.findMany({
-      where: { targetMonth: monthStart, userId: user.id },
+      where: {
+        userId: user.id,
+        targetMonth: { gte: monthRangeStart, lte: monthRangeEnd },
+      },
     });
     const incomeSum = incomes.reduce((s, r) => s + r.amount, 0);
     const paymentSum = payments.reduce((s, r) => s + r.amount, 0);
