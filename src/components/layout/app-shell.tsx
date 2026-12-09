@@ -14,7 +14,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen bg-[#fcfdf9] text-[#354a43]">
       <Sidebar pathname={pathname} />
-      <div className="flex min-h-screen flex-1 flex-col pb-24 lg:pb-0">
+      <div className="flex min-h-screen min-w-0 flex-1 flex-col pb-24 lg:pb-0">
         <header className="flex items-center justify-between border-b border-[#dce2da]/80 px-5 py-4 lg:hidden">
           <Link href="/" className="text-xl font-normal tracking-wide text-[#426c4c]">
             HOME
@@ -24,7 +24,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <AccountSettingsLink className="px-2.5 py-2 text-xs sm:px-3.5 sm:text-sm" />
           </div>
         </header>
-        <main className="flex-1 px-5 py-6 lg:px-12 lg:py-6">{children}</main>
+        <main className="min-w-0 flex-1 px-5 py-6 lg:px-12 lg:py-6">{children}</main>
         <MobileNav />
       </div>
     </div>
