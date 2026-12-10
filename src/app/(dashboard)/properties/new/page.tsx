@@ -9,10 +9,7 @@ type Props = { searchParams: Promise<{ returnTo?: string }> };
 export default async function NewPropertyPage({ searchParams }: Props) {
   const query = await searchParams;
   const returnTo = safeReturnTo(query.returnTo, "/properties");
-  const [categories, structures] = await Promise.all([
-    listCategories(),
-    listStructures(),
-  ]);
+  const [categories, structures] = await Promise.all([listCategories(), listStructures()]);
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">

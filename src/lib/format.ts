@@ -78,8 +78,7 @@ export function addMonthsToTargetMonth(month: Date, delta: number): Date {
 export function isCurrentTargetMonth(month: Date, base = new Date()): boolean {
   const cur = currentTargetMonth(base);
   return (
-    month.getUTCFullYear() === cur.getUTCFullYear() &&
-    month.getUTCMonth() === cur.getUTCMonth()
+    month.getUTCFullYear() === cur.getUTCFullYear() && month.getUTCMonth() === cur.getUTCMonth()
   );
 }
 

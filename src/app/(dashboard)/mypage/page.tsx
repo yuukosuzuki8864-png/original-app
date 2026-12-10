@@ -56,7 +56,8 @@ export default async function MyPage() {
         </Link>
       </section>
       <p className="text-xs text-[#7c8985]">
-        シードユーザーで試す場合: メール <code>owner@example.com</code> / パスワード <code>demo</code>
+        シードユーザーで試す場合: メール <code>owner@example.com</code> / パスワード{" "}
+        <code>demo</code>
       </p>
     </div>
   );

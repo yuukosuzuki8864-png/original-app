@@ -34,7 +34,10 @@ export function AuthCard({
       <MotionBrand />
       <h1 className="mt-8 text-center text-3xl font-medium text-[#426c4c]">{title}</h1>
       <p className="mt-2 text-center text-sm text-[#7c8985]">{subtitle}</p>
-      <form action={formAction} className="mt-8 space-y-4 rounded-2xl border border-[#dce2da] bg-white p-6 shadow-sm">
+      <form
+        action={formAction}
+        className="mt-8 space-y-4 rounded-2xl border border-[#dce2da] bg-white p-6 shadow-sm"
+      >
         {extraFields}
         <label className="block space-y-1.5">
           <span className="text-sm font-medium text-[#426c4c]">メールアドレス</span>
@@ -48,11 +51,7 @@ export function AuthCard({
           />
         </label>
         <div className="space-y-1.5">
-          <PasswordField
-            name="password"
-            label="パスワード"
-            autoComplete={passwordAutoComplete}
-          />
+          <PasswordField name="password" label="パスワード" autoComplete={passwordAutoComplete} />
           {forgotPasswordHref ? (
             <p className="text-right text-xs">
               <Link
@@ -77,7 +76,10 @@ export function AuthCard({
       </form>
       <p className="mt-6 text-center text-sm text-[#7c8985]">
         {alternate.label}{" "}
-        <Link href={alternate.href} className="font-medium text-[#426c4c] underline-offset-2 hover:underline">
+        <Link
+          href={alternate.href}
+          className="font-medium text-[#426c4c] underline-offset-2 hover:underline"
+        >
           {alternate.linkText}
         </Link>
       </p>

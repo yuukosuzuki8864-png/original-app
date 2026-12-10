@@ -24,7 +24,9 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
         <Home className="h-10 w-10 text-[#426c4c]" strokeWidth={1.75} />
         <span className="text-2xl tracking-wide text-[#426c4c]">HOME</span>
       </div>
-      <h1 className="mt-8 text-center text-3xl font-medium text-[#426c4c]">新しいパスワードの設定</h1>
+      <h1 className="mt-8 text-center text-3xl font-medium text-[#426c4c]">
+        新しいパスワードの設定
+      </h1>
       <p className="mt-2 text-center text-sm text-[#7c8985]">
         新しいパスワードを入力してください。
       </p>
@@ -60,10 +62,14 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
             minLength={6}
           />
           {state.error ? (
-            <p className="rounded-lg bg-[#fff0f0] px-3 py-2 text-sm text-[#c45c5c]">{state.error}</p>
+            <p className="rounded-lg bg-[#fff0f0] px-3 py-2 text-sm text-[#c45c5c]">
+              {state.error}
+            </p>
           ) : null}
           {state.success ? (
-            <p className="rounded-lg bg-[#f1f7ee] px-3 py-2 text-sm text-[#426c4c]">{state.success}</p>
+            <p className="rounded-lg bg-[#f1f7ee] px-3 py-2 text-sm text-[#426c4c]">
+              {state.success}
+            </p>
           ) : null}
           <button
             type="submit"
@@ -75,7 +81,10 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
         </form>
       )}
       <p className="mt-6 text-center text-sm text-[#7c8985]">
-        <Link href="/signin" className="font-medium text-[#426c4c] underline-offset-2 hover:underline">
+        <Link
+          href="/signin"
+          className="font-medium text-[#426c4c] underline-offset-2 hover:underline"
+        >
           ログイン画面へ
         </Link>
       </p>

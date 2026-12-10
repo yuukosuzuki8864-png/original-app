@@ -1,24 +1,25 @@
 import Link from "next/link";
 import { FormField } from "@/components/forms/form-field";
-import { sortPropertyNames } from "@/lib/property-name-order";
+import type { PropertyOption } from "@/lib/property-types";
+import { comparePropertyNames } from "@/lib/property-name-order";
 
 export function PropertyNameSelect({
-  propertyNames,
-  defaultValue,
+  properties,
+  defaultPropertyId,
   value,
   onValueChange,
   placeholderOption = false,
-  listId = "property-names",
+  listId = "property-select",
 }: {
-  propertyNames: string[];
-  defaultValue?: string;
+  properties: PropertyOption[];
+  defaultPropertyId?: string;
   value?: string;
-  onValueChange?: (name: string) => void;
+  onValueChange?: (propertyId: string) => void;
   /** 先頭に「選択してください」（value=""）を表示 */
   placeholderOption?: boolean;
   listId?: string;
 }) {
-  if (propertyNames.length === 0 && !defaultValue) {
+  if (properties.length === 0 && !defaultPropertyId) {
     return (
       <div
         className="rounded-xl border border-[#e8bcbc] bg-[#fff5f5] px-4 py-4 text-sm text-[#c45c5c]"
@@ -38,33 +39,28 @@ export function PropertyNameSelect({
     );
   }
 
-  const options = mergeDefaultOption(
-    sortPropertyNames(propertyNames),
-    defaultValue ?? value,
-  );
+  const options = mergeDefaultOption(sortProperties(properties), defaultPropertyId ?? value);
   const controlled = value !== undefined;
 
   return (
-    <FormField label="物件名" name="propertyName" required>
+    <FormField label="物件名" name="propertyId" required>
       <select
         id={listId}
-        name="propertyName"
+        name="propertyId"
         required
         value={controlled ? value : undefined}
-        defaultValue={controlled ? undefined : defaultValue ?? options[0]}
-        onChange={
-          onValueChange
-            ? (event) => onValueChange(event.target.value)
-            : undefined
+        defaultValue={
+          controlled
+            ? undefined
+            : (defaultPropertyId ?? (options[0] ? String(options[0].id) : undefined))
         }
+        onChange={onValueChange ? (event) => onValueChange(event.target.value) : undefined}
         className="w-full rounded-xl border border-[#dce2da] bg-white px-4 py-3 text-sm"
       >
-        {placeholderOption ? (
-          <option value="">選択してください</option>
-        ) : null}
-        {options.map((name) => (
-          <option key={name} value={name}>
-            {name}
+        {placeholderOption ? <option value="">選択してください</option> : null}
+        {options.map((property) => (
+          <option key={String(property.id)} value={String(property.id)}>
+            {property.name}
           </option>
         ))}
       </select>
@@ -72,9 +68,19 @@ export function PropertyNameSelect({
   );
 }
 
-function mergeDefaultOption(names: string[], defaultValue?: string): string[] {
-  if (!defaultValue || names.includes(defaultValue)) {
-    return names;
+function sortProperties(properties: PropertyOption[]): PropertyOption[] {
+  return [...properties].sort((a, b) => comparePropertyNames(a.name, b.name));
+}
+
+function mergeDefaultOption(
+  properties: PropertyOption[],
+  defaultPropertyId?: string,
+): PropertyOption[] {
+  if (!defaultPropertyId) {
+    return properties;
   }
-  return [defaultValue, ...names];
+  if (properties.some((p) => String(p.id) === defaultPropertyId)) {
+    return properties;
+  }
+  return [{ id: BigInt(defaultPropertyId), name: "（削除済みの物件）" }, ...properties];
 }

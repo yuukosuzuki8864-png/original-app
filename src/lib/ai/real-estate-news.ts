@@ -76,8 +76,7 @@ export async function fetchWeeklyRealEstateNewsPayload(): Promise<RealEstateNews
     };
   } catch {
     return {
-      intro:
-        "ニュースの取得に失敗しました。ネットワーク状況を確認のうえ、もう一度お試しください。",
+      intro: "ニュースの取得に失敗しました。ネットワーク状況を確認のうえ、もう一度お試しください。",
       items: [],
       footer: "",
     };

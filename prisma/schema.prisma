@@ -99,18 +99,19 @@ model Property {
   structureId  BigInt   @map("構造ID")
   name         String   @map("物件名")
   address      String   @map("住所")
-  monthlyRent  Int      @map("月収")
+  monthlyRent  Int      @map("想定家賃")
   roomCount    Int?     @map("部屋数")
   postalCode   String?  @map("郵便番号")
   area         Float?   @map("面積")
   buildingAge  Int?     @map("築年数")
-  userName     String   @map("ユーザー名")
   createdAt    DateTime @default(now()) @map("作成日時")
   updatedAt    DateTime @updatedAt @map("更新日時")
 
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   category  Category  @relation(fields: [categoryId], references: [id])
   structure Structure @relation(fields: [structureId], references: [id])
+  incomes   Income[]
+  payments  Payment[]
 
   @@index([userId])
   @@map("property")
@@ -133,20 +134,20 @@ model Income {
   id               BigInt   @id @default(autoincrement())
   userId           String   @db.Uuid
   incomeCategoryId BigInt   @map("収入カテゴリーID")
+  propertyId       BigInt   @map("物件ID")
   amount           Int      @map("収入")
-  propertyName     String   @map("物件名")
   targetMonth      DateTime @map("対象月") @db.Date
   receivedAt       DateTime @map("入金日") @db.Date
   memo             String?  @map("メモ")
-  userName         String   @map("ユーザー名")
   createdAt        DateTime @default(now()) @map("作成日時")
   updatedAt        DateTime @updatedAt @map("更新日時")
 
   user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   incomeCategory IncomeCategory @relation(fields: [incomeCategoryId], references: [id])
+  property       Property       @relation(fields: [propertyId], references: [id], onDelete: Cascade)
 
   @@index([userId])
-  @@index([userName])
+  @@index([propertyId])
   @@index([targetMonth])
   @@map("income")
 }
@@ -154,7 +155,7 @@ model Income {
 /// 支出カテゴリー（ER図: payment_category）
 model PaymentCategory {
   id        BigInt   @id @default(autoincrement())
-  name      String   @map("収入名")
+  name      String   @map("支出名")
   createdAt DateTime @default(now()) @map("作成日時")
   updatedAt DateTime @updatedAt @map("更新日時")
 
@@ -168,21 +169,21 @@ model Payment {
   id                BigInt   @id @default(autoincrement())
   userId            String   @db.Uuid
   paymentCategoryId BigInt   @map("支出カテゴリーID")
+  propertyId        BigInt   @map("物件ID")
   amount            Int      @map("支出")
-  propertyName      String   @map("物件名")
   targetMonth       DateTime @map("対象月") @db.Date
   paidAt            DateTime @map("出金日") @db.Date
   payee             String?  @map("支払先")
   memo              String?  @map("メモ")
-  userName          String   @map("ユーザー名")
   createdAt         DateTime @default(now()) @map("作成日時")
   updatedAt         DateTime @updatedAt @map("更新日時")
 
   user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   paymentCategory PaymentCategory @relation(fields: [paymentCategoryId], references: [id])
+  property        Property        @relation(fields: [propertyId], references: [id], onDelete: Cascade)
 
   @@index([userId])
-  @@index([userName])
+  @@index([propertyId])
   @@index([targetMonth])
   @@map("payment")
 }

@@ -46,7 +46,11 @@ export function PasswordField({
           aria-label={visible ? "パスワードを隠す" : "パスワードを表示する"}
           aria-pressed={visible}
         >
-          {visible ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
+          {visible ? (
+            <EyeOff className="h-4 w-4" aria-hidden />
+          ) : (
+            <Eye className="h-4 w-4" aria-hidden />
+          )}
         </button>
       </div>
       {hint}

@@ -12,12 +12,7 @@ type PageHeaderProps = {
   action?: { href: string; label: string };
 };
 
-export function PageHeader({
-  breadcrumb,
-  title,
-  description,
-  action,
-}: PageHeaderProps) {
+export function PageHeader({ breadcrumb, title, description, action }: PageHeaderProps) {
   const today = formatJapaneseDate(new Date());
 
   return (

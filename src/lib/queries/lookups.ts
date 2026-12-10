@@ -5,6 +5,7 @@ import {
   PROPERTY_CATEGORY_NAMES,
   STRUCTURE_NAMES,
 } from "@/lib/constants";
+import type { PropertyOption } from "@/lib/property-types";
 import { fetchPropertiesForUser } from "@/lib/queries/properties";
 import { prisma } from "@/lib/prisma";
 
@@ -38,7 +39,11 @@ export async function listStructures() {
 
 export async function listPropertyMonthlyRentsForUser(userId: string) {
   const properties = await fetchPropertiesForUser(userId);
-  return properties.map((p) => ({ name: p.name, monthlyRent: p.monthlyRent }));
+  return properties.map((p) => ({
+    id: p.id,
+    name: p.name,
+    monthlyRent: p.monthlyRent,
+  }));
 }
 
 export async function listIncomeCategories() {
@@ -69,13 +74,13 @@ export async function listPaymentCategories() {
   return rows;
 }
 
-export async function listPropertyNamesForUser(userId: string) {
+export async function listPropertyOptionsForUser(userId: string): Promise<PropertyOption[]> {
   const properties = await fetchPropertiesForUser(userId);
-  return properties.map((p) => p.name);
+  return properties.map((p) => ({ id: p.id, name: p.name }));
 }
 
 export type LastMonthPaymentAmount = {
-  propertyName: string;
+  propertyId: bigint;
   paymentCategoryId: bigint;
   amount: number;
 };
@@ -105,7 +110,7 @@ export async function listLastMonthPaymentAmountsForUser(
     },
     orderBy: { paidAt: "desc" },
     select: {
-      propertyName: true,
+      propertyId: true,
       paymentCategoryId: true,
       amount: true,
     },
@@ -114,7 +119,7 @@ export async function listLastMonthPaymentAmountsForUser(
   const seen = new Set<string>();
   const result: LastMonthPaymentAmount[] = [];
   for (const row of payments) {
-    const key = `${row.propertyName}\0${row.paymentCategoryId}`;
+    const key = `${row.propertyId}\0${row.paymentCategoryId}`;
     if (seen.has(key)) {
       continue;
     }

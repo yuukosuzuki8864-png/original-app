@@ -48,7 +48,9 @@ export function ForgotPasswordForm({
       >
         パスワードの再設定
       </h1>
-      <p className={embedded ? "text-sm text-[#7c8985]" : "mt-2 text-center text-sm text-[#7c8985]"}>
+      <p
+        className={embedded ? "text-sm text-[#7c8985]" : "mt-2 text-center text-sm text-[#7c8985]"}
+      >
         登録済みのメールアドレスを入力してください。再設定用のリンクをお送りします。
       </p>
       <form
@@ -76,7 +78,9 @@ export function ForgotPasswordForm({
           <p className="rounded-lg bg-[#fff0f0] px-3 py-2 text-sm text-[#c45c5c]">{state.error}</p>
         ) : null}
         {state.success ? (
-          <p className="rounded-lg bg-[#f1f7ee] px-3 py-2 text-sm text-[#426c4c]">{state.success}</p>
+          <p className="rounded-lg bg-[#f1f7ee] px-3 py-2 text-sm text-[#426c4c]">
+            {state.success}
+          </p>
         ) : null}
         <button
           type="submit"
@@ -86,8 +90,13 @@ export function ForgotPasswordForm({
           {pending ? "送信中…" : "再設定リンクを送信"}
         </button>
       </form>
-      <p className={embedded ? "text-sm text-[#7c8985]" : "mt-6 text-center text-sm text-[#7c8985]"}>
-        <Link href={backHref} className="font-medium text-[#426c4c] underline-offset-2 hover:underline">
+      <p
+        className={embedded ? "text-sm text-[#7c8985]" : "mt-6 text-center text-sm text-[#7c8985]"}
+      >
+        <Link
+          href={backHref}
+          className="font-medium text-[#426c4c] underline-offset-2 hover:underline"
+        >
           {backLabel}
         </Link>
       </p>

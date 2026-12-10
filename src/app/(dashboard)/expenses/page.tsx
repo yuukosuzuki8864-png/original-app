@@ -18,11 +18,7 @@ import {
 } from "@/lib/format";
 import { listProperties } from "@/lib/queries/properties";
 import { listPayments } from "@/lib/queries/transactions";
-import {
-  buildReturnToPath,
-  editHrefWithReturn,
-  newHrefWithReturn,
-} from "@/lib/return-to";
+import { buildReturnToPath, editHrefWithReturn, newHrefWithReturn } from "@/lib/return-to";
 
 type ExpensesPageProps = {
   searchParams: Promise<{ month?: string; property?: string }>;
@@ -32,22 +28,12 @@ export default async function ExpensesPage({ searchParams }: ExpensesPageProps) 
   const params = await searchParams;
   const selectedMonth = parseMonthSearchParam(params.month);
 
-  const [payments, properties] = await Promise.all([
-    listPayments(),
-    listProperties(),
-  ]);
+  const [payments, properties] = await Promise.all([listPayments(), listProperties()]);
 
   const propertyNames = propertyNamesInDisplayOrder(properties);
-  const propertyFilter = normalizePropertyNameFilter(
-    params.property,
-    propertyNames,
-  );
+  const propertyFilter = normalizePropertyNameFilter(params.property, propertyNames);
 
-  const filteredPayments = filterPaymentsForView(
-    payments,
-    selectedMonth,
-    propertyFilter,
-  );
+  const filteredPayments = filterPaymentsForView(payments, selectedMonth, propertyFilter);
   const prevMonthPayments = filterPaymentsForView(
     payments,
     addMonthsToTargetMonth(selectedMonth, -1),
@@ -70,11 +56,7 @@ export default async function ExpensesPage({ searchParams }: ExpensesPageProps) 
           label: "支出を追加",
         }}
       />
-      <Suspense
-        fallback={
-          <div className="h-10 animate-pulse rounded-lg bg-[#eceeed]" />
-        }
-      >
+      <Suspense fallback={<div className="h-10 animate-pulse rounded-lg bg-[#eceeed]" />}>
         <ExpenseToolbar
           monthParam={params.month}
           propertyFilter={propertyFilter}
@@ -110,25 +92,19 @@ function ExpenseList({
           className="flex flex-col gap-2 rounded-xl border border-[#dce2da] bg-white p-4 sm:flex-row sm:items-center sm:justify-between"
         >
           <div>
-            <p className="font-semibold">{item.propertyName}</p>
+            <p className="font-semibold">{item.property.name}</p>
             <p className="text-sm text-[#7c8985]">
               {item.paymentCategory.name} · {formatYearMonth(item.targetMonth)}
             </p>
-            {item.payee ? (
-              <p className="text-xs text-[#65756a]">支払先: {item.payee}</p>
-            ) : null}
-            {item.memo ? (
-              <p className="text-xs text-[#65756a]">{item.memo}</p>
-            ) : null}
+            {item.payee ? <p className="text-xs text-[#65756a]">支払先: {item.payee}</p> : null}
+            {item.memo ? <p className="text-xs text-[#65756a]">{item.memo}</p> : null}
           </div>
           <div className="flex flex-wrap items-center gap-4">
-            <p className="text-xl font-bold text-[#c45c5c]">
-              {formatYen(item.amount)}
-            </p>
+            <p className="text-xl font-bold text-[#c45c5c]">{formatYen(item.amount)}</p>
             <TransactionRowActions
               editHref={editHrefWithReturn(`/expenses/${item.id}/edit`, returnTo)}
               deleteAction={deletePayment.bind(null, item.id, returnTo)}
-              deleteConfirmMessage={`「${item.propertyName}」の支出（${item.paymentCategory.name}）を本当に削除してよろしいですか？\nこの操作は取り消せません。`}
+              deleteConfirmMessage={`「${item.property.name}」の支出（${item.paymentCategory.name}）を本当に削除してよろしいですか？\nこの操作は取り消せません。`}
             />
           </div>
         </li>

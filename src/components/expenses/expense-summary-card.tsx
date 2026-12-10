@@ -10,16 +10,10 @@ function formatSignedYen(amount: number): string {
 }
 
 function formatSharePct(sharePct: number): string {
-  return Number.isInteger(sharePct)
-    ? `${sharePct}%`
-    : `${sharePct.toFixed(1)}%`;
+  return Number.isInteger(sharePct) ? `${sharePct}%` : `${sharePct.toFixed(1)}%`;
 }
 
-export function ExpenseSummaryCard({
-  summary,
-}: {
-  summary: ExpenseMonthSummary;
-}) {
+export function ExpenseSummaryCard({ summary }: { summary: ExpenseMonthSummary }) {
   const diffTone =
     summary.diffFromPrevMonth > 0
       ? "text-[#c45c5c]"
@@ -40,9 +34,7 @@ export function ExpenseSummaryCard({
           <p className="mt-1 text-2xl font-bold text-[#354a43] lg:text-[28px]">
             {formatYen(summary.total)}
           </p>
-          <p className="mt-1 text-xs text-[#7c8985]">
-            今月の記録 {summary.recordCount}件
-          </p>
+          <p className="mt-1 text-xs text-[#7c8985]">今月の記録 {summary.recordCount}件</p>
         </div>
         <div className="text-right text-sm tabular-nums sm:min-w-[11rem]">
           <p className="text-xs text-[#7c8985]">先月との比較</p>
@@ -57,9 +49,7 @@ export function ExpenseSummaryCard({
       <div className="bg-[#f1f7ee] px-4 py-4">
         <p className="text-sm font-medium text-[#354a43]">カテゴリ内訳</p>
         {summary.categories.length === 0 ? (
-          <p className="mt-3 text-sm text-[#7c8985]">
-            この条件に該当する支出記録はありません。
-          </p>
+          <p className="mt-3 text-sm text-[#7c8985]">この条件に該当する支出記録はありません。</p>
         ) : (
           <ul className="mt-3 space-y-4">
             {summary.categories.map((row, index) => {

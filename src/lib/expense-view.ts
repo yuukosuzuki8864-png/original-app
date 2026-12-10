@@ -1,12 +1,13 @@
+/**
+ * 支出一覧画面の表示ロジック。収入と同様に月・物件で絞り込み、
+ * カテゴリ別内訳と先月比を算出する。
+ */
 import { ALL_PROPERTIES_LABEL } from "@/lib/income-view";
 import { targetMonthKey } from "@/lib/format";
-import { sortRecordsByPropertyName } from "@/lib/property-name-order";
+import { sortRecordsByProperty } from "@/lib/property-name-order";
 import type { listPayments } from "@/lib/queries/transactions";
 
-export {
-  ALL_PROPERTIES_LABEL,
-  normalizePropertyNameFilter,
-} from "@/lib/income-view";
+export { ALL_PROPERTIES_LABEL, normalizePropertyNameFilter } from "@/lib/income-view";
 
 type Payment = Awaited<ReturnType<typeof listPayments>>[number];
 
@@ -19,15 +20,12 @@ export function filterPaymentsForView(
 
   const filtered = payments.filter((payment) => {
     if (targetMonthKey(payment.targetMonth) !== monthKey) return false;
-    if (
-      propertyFilter !== ALL_PROPERTIES_LABEL &&
-      payment.propertyName !== propertyFilter
-    ) {
+    if (propertyFilter !== ALL_PROPERTIES_LABEL && payment.property.name !== propertyFilter) {
       return false;
     }
     return true;
   });
-  return sortRecordsByPropertyName(filtered);
+  return sortRecordsByProperty(filtered);
 }
 
 export type ExpenseCategoryBreakdown = {
@@ -48,6 +46,7 @@ export type ExpenseMonthSummary = {
   categories: ExpenseCategoryBreakdown[];
 };
 
+/** 選択月の合計・カテゴリ比率。先月合計が 0 のとき増減率は null（ホーム集計と同様） */
 export function summarizeExpenseMonth(
   filteredPayments: Payment[],
   prevMonthPayments: Payment[] = [],
@@ -59,10 +58,7 @@ export function summarizeExpenseMonth(
     prevMonthTotal === 0
       ? null
       : Math.round((diffFromPrevMonth / Math.abs(prevMonthTotal)) * 1000) / 10;
-  const byCategory = new Map<
-    string,
-    { id: bigint; name: string; amount: number }
-  >();
+  const byCategory = new Map<string, { id: bigint; name: string; amount: number }>();
 
   for (const payment of filteredPayments) {
     const key = String(payment.paymentCategoryId);
@@ -84,8 +80,7 @@ export function summarizeExpenseMonth(
       categoryId: row.id,
       categoryName: row.name,
       amount: row.amount,
-      sharePct:
-        total > 0 ? Math.round((row.amount / total) * 1000) / 10 : 0,
+      sharePct: total > 0 ? Math.round((row.amount / total) * 1000) / 10 : 0,
     }));
 
   return {

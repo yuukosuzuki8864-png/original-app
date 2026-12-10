@@ -14,22 +14,25 @@ export async function getAdvisorContext() {
   const prevStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
   const prevEnd = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59);
 
-  const [properties, monthIncomes, monthPayments, prevIncomes, prevPayments] =
-    await Promise.all([
-      listProperties(),
-      prisma.income.findMany({
-        where: { userId, targetMonth: { gte: start, lte: end } },
-      }),
-      prisma.payment.findMany({
-        where: { userId, targetMonth: { gte: start, lte: end } },
-      }),
-      prisma.income.findMany({
-        where: { userId, targetMonth: { gte: prevStart, lte: prevEnd } },
-      }),
-      prisma.payment.findMany({
-        where: { userId, targetMonth: { gte: prevStart, lte: prevEnd } },
-      }),
-    ]);
+  const [properties, monthIncomes, monthPayments, prevIncomes, prevPayments] = await Promise.all([
+    listProperties(),
+    prisma.income.findMany({
+      where: { userId, targetMonth: { gte: start, lte: end } },
+      include: { property: true },
+    }),
+    prisma.payment.findMany({
+      where: { userId, targetMonth: { gte: start, lte: end } },
+      include: { property: true },
+    }),
+    prisma.income.findMany({
+      where: { userId, targetMonth: { gte: prevStart, lte: prevEnd } },
+      include: { property: true },
+    }),
+    prisma.payment.findMany({
+      where: { userId, targetMonth: { gte: prevStart, lte: prevEnd } },
+      include: { property: true },
+    }),
+  ]);
 
   const incomeTotal = monthIncomes.reduce((s, i) => s + i.amount, 0);
   const expenseTotal = monthPayments.reduce((s, p) => s + p.amount, 0);
@@ -53,23 +56,25 @@ export async function getAdvisorContext() {
   }
 
   for (const i of monthIncomes) {
-    const row = propertyMonthTotals.get(i.propertyName) ?? {
+    const name = i.property.name;
+    const row = propertyMonthTotals.get(name) ?? {
       income: 0,
       expense: 0,
       balance: 0,
     };
     row.income += i.amount;
-    propertyMonthTotals.set(i.propertyName, row);
+    propertyMonthTotals.set(name, row);
   }
 
   for (const p of monthPayments) {
-    const row = propertyMonthTotals.get(p.propertyName) ?? {
+    const name = p.property.name;
+    const row = propertyMonthTotals.get(name) ?? {
       income: 0,
       expense: 0,
       balance: 0,
     };
     row.expense += p.amount;
-    propertyMonthTotals.set(p.propertyName, row);
+    propertyMonthTotals.set(name, row);
   }
 
   for (const [name, row] of propertyMonthTotals) {

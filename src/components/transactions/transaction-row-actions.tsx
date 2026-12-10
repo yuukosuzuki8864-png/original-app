@@ -24,10 +24,7 @@ export function TransactionRowActions({
         <Pencil className="h-4 w-4" />
         編集
       </Link>
-      <DeleteRecordButton
-        action={deleteAction}
-        confirmMessage={deleteConfirmMessage}
-      />
+      <DeleteRecordButton action={deleteAction} confirmMessage={deleteConfirmMessage} />
     </div>
   );
 }

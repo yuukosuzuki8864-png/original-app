@@ -22,7 +22,5 @@ export async function sendPasswordResetEmail({
     return;
   }
 
-  console.info(
-    `[password-reset] 再設定リンク（開発用） to=${to}\n  ${resetUrl}`,
-  );
+  console.info(`[password-reset] 再設定リンク（開発用） to=${to}\n  ${resetUrl}`);
 }

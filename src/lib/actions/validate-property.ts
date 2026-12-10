@@ -1,19 +1,15 @@
 import { prisma } from "@/lib/prisma";
 
-export async function assertUserPropertyName(
+export async function assertUserPropertyId(
   userId: string,
-  propertyName: string,
+  propertyId: bigint,
 ): Promise<string | null> {
-  const trimmed = propertyName.trim();
-  if (!trimmed) {
-    return "物件を選択してください。";
-  }
-
-  const count = await prisma.property.count({
-    where: { userId, name: trimmed },
+  const row = await prisma.property.findFirst({
+    where: { id: propertyId, userId },
+    select: { id: true },
   });
 
-  if (count === 0) {
+  if (!row) {
     return "選択した物件が見つかりません。物件管理から物件を登録してください。";
   }
 

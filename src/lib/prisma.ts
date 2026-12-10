@@ -1,3 +1,7 @@
+/**
+ * Prisma クライアント（Supabase PostgreSQL への唯一の DB 入口）。
+ * サーバーレス向けに Pool max:1、開発/本番ともインスタンス内でシングルトン再利用。
+ */
 import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool } from "pg";
 import { PrismaClient } from "@/generated/prisma/client";
@@ -12,8 +16,10 @@ function createPrismaClient() {
     throw new Error("DATABASE_URL が設定されていません");
   }
 
+  // Vercel などサーバーレスではインスタンスごとに Pool が増えるため、1 接続に抑える
   const pool = new Pool({
     connectionString,
+    max: 1,
     ssl: { rejectUnauthorized: false },
   });
   const adapter = new PrismaPg(pool);
@@ -22,6 +28,5 @@ function createPrismaClient() {
 
 export const prisma = globalForPrisma.prisma ?? createPrismaClient();
 
-if (process.env.NODE_ENV !== "production") {
-  globalForPrisma.prisma = prisma;
-}
+// 本番でもウォームインスタンス内で Prisma / Pool を再利用する（接続数削減）
+globalForPrisma.prisma = prisma;

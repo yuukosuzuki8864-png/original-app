@@ -10,6 +10,7 @@ import { PropertyNameSelect } from "@/components/forms/property-name-select";
 import { ReturnToField } from "@/components/forms/return-to-field";
 import { PAYMENT_AMOUNT_PREFILL_CATEGORY_NAMES } from "@/lib/constants";
 import type { LastMonthPaymentAmount } from "@/lib/queries/lookups";
+import type { PropertyOption } from "@/lib/property-types";
 
 type Category = { id: bigint; name: string };
 
@@ -17,7 +18,7 @@ type IncomeDefaults = {
   incomeCategoryId: bigint;
   incomeCategoryName?: string;
   amount: number;
-  propertyName: string;
+  propertyId: bigint;
   targetMonth: string;
   receivedAt: string;
   memo: string | null;
@@ -27,7 +28,7 @@ type PaymentDefaults = {
   paymentCategoryId: bigint;
   paymentCategoryName?: string;
   amount: number;
-  propertyName: string;
+  propertyId: bigint;
   targetMonth: string;
   paidAt: string;
   payee: string | null;
@@ -74,16 +75,14 @@ function mergeIncomeCategories(
   ];
 }
 
-type PropertyRent = { name: string; monthlyRent: number };
+type PropertyRent = { id: bigint; name: string; monthlyRent: number };
 
-const paymentPrefillCategoryNames = new Set<string>(
-  PAYMENT_AMOUNT_PREFILL_CATEGORY_NAMES,
-);
+const paymentPrefillCategoryNames = new Set<string>(PAYMENT_AMOUNT_PREFILL_CATEGORY_NAMES);
 
 export function IncomeForm({
   action,
   categories,
-  propertyNames,
+  properties,
   propertyRents = [],
   cancelHref,
   returnTo,
@@ -92,7 +91,7 @@ export function IncomeForm({
 }: {
   action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
   categories: Category[];
-  propertyNames: string[];
+  properties: PropertyOption[];
   propertyRents?: PropertyRent[];
   cancelHref: string;
   returnTo?: string;
@@ -100,54 +99,45 @@ export function IncomeForm({
   deleteFormAction?: () => Promise<void>;
 }) {
   const [state, formAction] = useActionState(action, {});
-  const canSubmit =
-    propertyNames.length > 0 || Boolean(defaultValues?.propertyName);
+  const canSubmit = properties.length > 0 || defaultValues?.propertyId !== undefined;
   const categoryOptions = mergeIncomeCategories(categories, defaultValues);
 
-  const rentByName = useMemo(
-    () => new Map(propertyRents.map((p) => [p.name, p.monthlyRent])),
+  const rentByPropertyId = useMemo(
+    () => new Map(propertyRents.map((p) => [String(p.id), p.monthlyRent])),
     [propertyRents],
   );
 
   const isEditing = defaultValues?.incomeCategoryId !== undefined;
+  const defaultPropertyId =
+    defaultValues?.propertyId !== undefined ? String(defaultValues.propertyId) : undefined;
 
-  const [propertyName, setPropertyName] = useState(
-    defaultValues?.propertyName ?? "",
-  );
+  const [propertyId, setPropertyId] = useState(defaultPropertyId ?? "");
   const [categoryId, setCategoryId] = useState(
-    defaultValues?.incomeCategoryId !== undefined
-      ? String(defaultValues.incomeCategoryId)
-      : "",
+    defaultValues?.incomeCategoryId !== undefined ? String(defaultValues.incomeCategoryId) : "",
   );
   const [amountDigits, setAmountDigits] = useState(
     defaultValues?.amount !== undefined ? String(defaultValues.amount) : "",
   );
 
   const syncAmountWithSelection = useCallback(
-    (
-      nextProperty: string,
-      nextCategoryId: string,
-      trigger: "property" | "category",
-    ) => {
-      const category = categoryOptions.find(
-        (c) => String(c.id) === nextCategoryId,
-      );
+    (nextPropertyId: string, nextCategoryId: string, trigger: "property" | "category") => {
+      const category = categoryOptions.find((c) => String(c.id) === nextCategoryId);
       if (category?.name !== "家賃") {
         if (trigger === "category") {
           setAmountDigits("");
         }
         return;
       }
-      if (!nextProperty) {
+      if (!nextPropertyId) {
         setAmountDigits("");
         return;
       }
-      const rent = rentByName.get(nextProperty);
+      const rent = rentByPropertyId.get(nextPropertyId);
       if (rent !== undefined) {
         setAmountDigits(String(rent));
       }
     },
-    [categoryOptions, rentByName],
+    [categoryOptions, rentByPropertyId],
   );
 
   return (
@@ -155,18 +145,16 @@ export function IncomeForm({
       <form action={formAction} className="space-y-4">
         {returnTo ? <ReturnToField returnTo={returnTo} /> : null}
         {state.error ? (
-          <p className="rounded-lg bg-[#fff0f0] px-3 py-2 text-sm text-[#c45c5c]">
-            {state.error}
-          </p>
+          <p className="rounded-lg bg-[#fff0f0] px-3 py-2 text-sm text-[#c45c5c]">{state.error}</p>
         ) : null}
         <PropertyNameSelect
-          propertyNames={propertyNames}
-          defaultValue={defaultValues?.propertyName}
-          value={propertyName}
+          properties={properties}
+          defaultPropertyId={defaultPropertyId}
+          value={propertyId}
           placeholderOption={!isEditing}
-          onValueChange={(name) => {
-            setPropertyName(name);
-            syncAmountWithSelection(name, categoryId, "property");
+          onValueChange={(id) => {
+            setPropertyId(id);
+            syncAmountWithSelection(id, categoryId, "property");
           }}
           listId="property-names-income"
         />
@@ -179,13 +167,11 @@ export function IncomeForm({
               onChange={(event) => {
                 const next = event.target.value;
                 setCategoryId(next);
-                syncAmountWithSelection(propertyName, next, "category");
+                syncAmountWithSelection(propertyId, next, "category");
               }}
               className="w-full rounded-xl border border-[#dce2da] bg-white px-4 py-3 text-sm"
             >
-              {!isEditing ? (
-                <option value="">選択してください</option>
-              ) : null}
+              {!isEditing ? <option value="">選択してください</option> : null}
               {categoryOptions.map((c) => (
                 <option key={String(c.id)} value={String(c.id)}>
                   {c.name}
@@ -194,10 +180,7 @@ export function IncomeForm({
             </select>
           </FormField>
           <FormField label="金額（円）" name="amount" required>
-            <FormattedAmountInput
-              digits={amountDigits}
-              onDigitsChange={setAmountDigits}
-            />
+            <FormattedAmountInput digits={amountDigits} onDigitsChange={setAmountDigits} />
           </FormField>
           <FormField label="対象月" name="targetMonth" required>
             <input
@@ -227,10 +210,7 @@ export function IncomeForm({
           />
         </FormField>
         {canSubmit ? (
-          <FormActions
-            cancelHref={cancelHref}
-            submitLabel={defaultValues ? "保存" : "登録"}
-          />
+          <FormActions cancelHref={cancelHref} submitLabel={defaultValues ? "保存" : "登録"} />
         ) : null}
       </form>
       {deleteFormAction ? <DeleteRecordForm action={deleteFormAction} /> : null}
@@ -241,7 +221,7 @@ export function IncomeForm({
 export function PaymentForm({
   action,
   categories,
-  propertyNames,
+  properties,
   lastMonthPayments = [],
   cancelHref,
   returnTo,
@@ -253,7 +233,7 @@ export function PaymentForm({
     formData: FormData,
   ) => Promise<import("@/lib/actions/payment").ActionState>;
   categories: Category[];
-  propertyNames: string[];
+  properties: PropertyOption[];
   lastMonthPayments?: LastMonthPaymentAmount[];
   cancelHref: string;
   returnTo?: string;
@@ -261,57 +241,43 @@ export function PaymentForm({
   deleteFormAction?: () => Promise<void>;
 }) {
   const [state, formAction] = useActionState(action, {});
-  const canSubmit =
-    propertyNames.length > 0 || Boolean(defaultValues?.propertyName);
+  const canSubmit = properties.length > 0 || defaultValues?.propertyId !== undefined;
   const categoryOptions = mergePaymentCategories(categories, defaultValues);
 
   const amountByPropertyAndCategory = useMemo(() => {
     const map = new Map<string, number>();
     for (const row of lastMonthPayments) {
-      map.set(
-        `${row.propertyName}\0${row.paymentCategoryId}`,
-        row.amount,
-      );
+      map.set(`${row.propertyId}\0${row.paymentCategoryId}`, row.amount);
     }
     return map;
   }, [lastMonthPayments]);
 
   const isEditing = defaultValues?.paymentCategoryId !== undefined;
+  const defaultPropertyId =
+    defaultValues?.propertyId !== undefined ? String(defaultValues.propertyId) : undefined;
 
-  const [propertyName, setPropertyName] = useState(
-    defaultValues?.propertyName ?? "",
-  );
+  const [propertyId, setPropertyId] = useState(defaultPropertyId ?? "");
   const [categoryId, setCategoryId] = useState(
-    defaultValues?.paymentCategoryId !== undefined
-      ? String(defaultValues.paymentCategoryId)
-      : "",
+    defaultValues?.paymentCategoryId !== undefined ? String(defaultValues.paymentCategoryId) : "",
   );
   const [amountDigits, setAmountDigits] = useState(
     defaultValues?.amount !== undefined ? String(defaultValues.amount) : "",
   );
 
   const syncAmountWithSelection = useCallback(
-    (
-      nextProperty: string,
-      nextCategoryId: string,
-      trigger: "property" | "category",
-    ) => {
-      const category = categoryOptions.find(
-        (c) => String(c.id) === nextCategoryId,
-      );
+    (nextPropertyId: string, nextCategoryId: string, trigger: "property" | "category") => {
+      const category = categoryOptions.find((c) => String(c.id) === nextCategoryId);
       if (!category || !paymentPrefillCategoryNames.has(category.name)) {
         if (trigger === "category") {
           setAmountDigits("");
         }
         return;
       }
-      if (!nextProperty) {
+      if (!nextPropertyId) {
         setAmountDigits("");
         return;
       }
-      const amount = amountByPropertyAndCategory.get(
-        `${nextProperty}\0${nextCategoryId}`,
-      );
+      const amount = amountByPropertyAndCategory.get(`${nextPropertyId}\0${nextCategoryId}`);
       setAmountDigits(amount !== undefined ? String(amount) : "");
     },
     [amountByPropertyAndCategory, categoryOptions],
@@ -322,18 +288,16 @@ export function PaymentForm({
       <form action={formAction} className="space-y-4">
         {returnTo ? <ReturnToField returnTo={returnTo} /> : null}
         {state.error ? (
-          <p className="rounded-lg bg-[#fff0f0] px-3 py-2 text-sm text-[#c45c5c]">
-            {state.error}
-          </p>
+          <p className="rounded-lg bg-[#fff0f0] px-3 py-2 text-sm text-[#c45c5c]">{state.error}</p>
         ) : null}
         <PropertyNameSelect
-          propertyNames={propertyNames}
-          defaultValue={defaultValues?.propertyName}
-          value={propertyName}
+          properties={properties}
+          defaultPropertyId={defaultPropertyId}
+          value={propertyId}
           placeholderOption={!isEditing}
-          onValueChange={(name) => {
-            setPropertyName(name);
-            syncAmountWithSelection(name, categoryId, "property");
+          onValueChange={(id) => {
+            setPropertyId(id);
+            syncAmountWithSelection(id, categoryId, "property");
           }}
           listId="property-names-payment"
         />
@@ -346,13 +310,11 @@ export function PaymentForm({
               onChange={(event) => {
                 const next = event.target.value;
                 setCategoryId(next);
-                syncAmountWithSelection(propertyName, next, "category");
+                syncAmountWithSelection(propertyId, next, "category");
               }}
               className="w-full rounded-xl border border-[#dce2da] bg-white px-4 py-3 text-sm"
             >
-              {!isEditing ? (
-                <option value="">選択してください</option>
-              ) : null}
+              {!isEditing ? <option value="">選択してください</option> : null}
               {categoryOptions.map((c) => (
                 <option key={String(c.id)} value={String(c.id)}>
                   {c.name}
@@ -361,10 +323,7 @@ export function PaymentForm({
             </select>
           </FormField>
           <FormField label="金額（円）" name="amount" required>
-            <FormattedAmountInput
-              digits={amountDigits}
-              onDigitsChange={setAmountDigits}
-            />
+            <FormattedAmountInput digits={amountDigits} onDigitsChange={setAmountDigits} />
           </FormField>
           <FormField label="対象月" name="targetMonth" required>
             <input
@@ -401,10 +360,7 @@ export function PaymentForm({
           />
         </FormField>
         {canSubmit ? (
-          <FormActions
-            cancelHref={cancelHref}
-            submitLabel={defaultValues ? "保存" : "登録"}
-          />
+          <FormActions cancelHref={cancelHref} submitLabel={defaultValues ? "保存" : "登録"} />
         ) : null}
       </form>
       {deleteFormAction ? <DeleteRecordForm action={deleteFormAction} /> : null}

@@ -1,12 +1,13 @@
-import {
-  PROPERTY_TYPE_FILTER_OPTIONS,
-  type PropertyTypeFilter,
-} from "@/lib/constants";
+/**
+ * 収入一覧画面の表示ロジック（Server Component から利用）。
+ * URL の物件種別・物件名・表示月でレコードを絞り込み、家賃ベースの入金進捗を集計する。
+ */
+import { PROPERTY_TYPE_FILTER_OPTIONS, type PropertyTypeFilter } from "@/lib/constants";
 import { targetMonthKey } from "@/lib/format";
 import {
   sortByPropertyName,
   sortPropertyNames,
-  sortRecordsByPropertyName,
+  sortRecordsByProperty,
 } from "@/lib/property-name-order";
 import type { listIncomes } from "@/lib/queries/transactions";
 import type { listProperties } from "@/lib/queries/properties";
@@ -14,13 +15,8 @@ import type { listProperties } from "@/lib/queries/properties";
 type Income = Awaited<ReturnType<typeof listIncomes>>[number];
 type Property = Awaited<ReturnType<typeof listProperties>>[number];
 
-export function normalizePropertyTypeFilter(
-  value: string | undefined,
-): PropertyTypeFilter {
-  if (
-    value &&
-    (PROPERTY_TYPE_FILTER_OPTIONS as readonly string[]).includes(value)
-  ) {
+export function normalizePropertyTypeFilter(value: string | undefined): PropertyTypeFilter {
+  if (value && (PROPERTY_TYPE_FILTER_OPTIONS as readonly string[]).includes(value)) {
     return value as PropertyTypeFilter;
   }
   return "全物件";
@@ -31,17 +27,13 @@ export function filterPropertiesByType(
   typeFilter: PropertyTypeFilter,
 ): Property[] {
   if (typeFilter === "全物件") return sortByPropertyName(properties);
-  return sortByPropertyName(
-    properties.filter((p) => p.category.name === typeFilter),
-  );
+  return sortByPropertyName(properties.filter((p) => p.category.name === typeFilter));
 }
 
 export const ALL_PROPERTIES_LABEL = "全物件";
 
 /** ツールバー・フィルター用の物件名一覧（登録順ではなく名前順） */
-export function propertyNamesInDisplayOrder(
-  properties: Property[],
-): string[] {
+export function propertyNamesInDisplayOrder(properties: Property[]): string[] {
   return sortPropertyNames(properties.map((p) => p.name));
 }
 
@@ -58,16 +50,11 @@ export function normalizePropertyNameFilter(
   return ALL_PROPERTIES_LABEL;
 }
 
-export function filterPropertiesByName(
-  properties: Property[],
-  propertyFilter: string,
-): Property[] {
+export function filterPropertiesByName(properties: Property[], propertyFilter: string): Property[] {
   if (propertyFilter === ALL_PROPERTIES_LABEL) {
     return sortByPropertyName(properties);
   }
-  return sortByPropertyName(
-    properties.filter((p) => p.name === propertyFilter),
-  );
+  return sortByPropertyName(properties.filter((p) => p.name === propertyFilter));
 }
 
 export function filterIncomesForView(
@@ -79,15 +66,12 @@ export function filterIncomesForView(
 
   const filtered = incomes.filter((income) => {
     if (targetMonthKey(income.targetMonth) !== monthKey) return false;
-    if (
-      propertyFilter !== ALL_PROPERTIES_LABEL &&
-      income.propertyName !== propertyFilter
-    ) {
+    if (propertyFilter !== ALL_PROPERTIES_LABEL && income.property.name !== propertyFilter) {
       return false;
     }
     return true;
   });
-  return sortRecordsByPropertyName(filtered);
+  return sortRecordsByProperty(filtered);
 }
 
 export type IncomeMonthSummary = {
@@ -103,6 +87,10 @@ export type IncomeMonthSummary = {
 
 const RENT_INCOME_CATEGORY_NAME = "家賃";
 
+/**
+ * 選択月・フィルター後のサマリ。
+ * 期待額は物件の月額家賃の合計。未払い判定は「家賃」カテゴリの入金のみ物件ごとに比較。
+ */
 export function summarizeIncomeMonth(
   filteredIncomes: Income[],
   filteredProperties: Property[],
@@ -118,10 +106,8 @@ export function summarizeIncomeMonth(
     if (income.incomeCategory.name !== RENT_INCOME_CATEGORY_NAME) {
       continue;
     }
-    rentReceivedByProperty.set(
-      income.propertyName,
-      (rentReceivedByProperty.get(income.propertyName) ?? 0) + income.amount,
-    );
+    const name = income.property.name;
+    rentReceivedByProperty.set(name, (rentReceivedByProperty.get(name) ?? 0) + income.amount);
   }
 
   let unpaidPropertyCount = 0;
@@ -137,12 +123,7 @@ export function summarizeIncomeMonth(
       ? filteredIncomes.length > 0
         ? 100
         : 0
-      : Math.min(
-          100,
-          Math.round(
-            ((denom - unpaidPropertyCount) / denom) * 1000,
-          ) / 10,
-        );
+      : Math.min(100, Math.round(((denom - unpaidPropertyCount) / denom) * 1000) / 10);
 
   return {
     expectedTotal,
@@ -152,9 +133,6 @@ export function summarizeIncomeMonth(
     unpaidTotal,
     unpaidPropertyCount,
     progressPct,
-    allReceived:
-      filteredProperties.length > 0 &&
-      unpaidPropertyCount === 0 &&
-      unpaidTotal === 0,
+    allReceived: filteredProperties.length > 0 && unpaidPropertyCount === 0 && unpaidTotal === 0,
   };
 }

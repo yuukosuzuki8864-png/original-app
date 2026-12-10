@@ -42,58 +42,46 @@ const QUICK_ACTIONS: {
   },
 ];
 
-export function AiAdvisor({
-  balance,
-  balanceDeltaPct,
-  incomeTotal,
-  expenseTotal,
-}: AiAdvisorProps) {
+export function AiAdvisor({ balance, balanceDeltaPct, incomeTotal, expenseTotal }: AiAdvisorProps) {
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState<string | null>(null);
-  const [newsItems, setNewsItems] = useState<{ title: string; url: string }[] | null>(
-    null,
-  );
+  const [newsItems, setNewsItems] = useState<{ title: string; url: string }[] | null>(null);
   const [loading, setLoading] = useState(false);
-  const [activeQuickAction, setActiveQuickAction] = useState<QuickActionId | null>(
-    null,
-  );
+  const [activeQuickAction, setActiveQuickAction] = useState<QuickActionId | null>(null);
 
-  const ask = useCallback(
-    async (opts: { question?: string; quickAction?: QuickActionId }) => {
-      const q = opts.question?.trim() ?? "";
-      if (!opts.quickAction && !q) return;
+  const ask = useCallback(async (opts: { question?: string; quickAction?: QuickActionId }) => {
+    const q = opts.question?.trim() ?? "";
+    if (!opts.quickAction && !q) return;
 
-      setLoading(true);
-      setAnswer(null);
-      setNewsItems(null);
-      if (opts.quickAction) {
-        setActiveQuickAction(opts.quickAction);
-      } else {
-        setActiveQuickAction(null);
-        setQuestion("");
-      }
+    setLoading(true);
+    setAnswer(null);
+    setNewsItems(null);
+    if (opts.quickAction) {
+      setActiveQuickAction(opts.quickAction);
+    } else {
+      setActiveQuickAction(null);
+      setQuestion("");
+    }
 
-      try {
-        const res = await fetch("/api/ai/advisor", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            question: q || undefined,
-            quickAction: opts.quickAction,
-          }),
-        });
-        const data = (await res.json()) as {
-          answer?: string;
-          newsItems?: { title: string; url: string }[];
-        };
-        setAnswer(data.answer ?? "回答を取得できませんでした。");
-        setNewsItems(data.newsItems ?? null);
-      } finally {
-        setLoading(false);
-      }
-    },
-    [],
-  );
+    try {
+      const res = await fetch("/api/ai/advisor", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          question: q || undefined,
+          quickAction: opts.quickAction,
+        }),
+      });
+      const data = (await res.json()) as {
+        answer?: string;
+        newsItems?: { title: string; url: string }[];
+      };
+      setAnswer(data.answer ?? "回答を取得できませんでした。");
+      setNewsItems(data.newsItems ?? null);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   async function handleAsk() {
     await ask({ question });
@@ -160,9 +148,7 @@ export function AiAdvisor({
             {loading ? "送信中…" : "送信 →"}
           </button>
         </div>
-        {answer ? (
-          <AdvisorAnswerBox answer={answer} newsItems={newsItems} />
-        ) : null}
+        {answer ? <AdvisorAnswerBox answer={answer} newsItems={newsItems} /> : null}
       </div>
       <div className="mt-5 hidden text-xs text-[#65756a] lg:block">
         収入 {formatYen(incomeTotal)} / 支出 {formatYen(expenseTotal)}
@@ -201,9 +187,7 @@ function AdvisorAnswerBox({
             </li>
           ))}
         </ol>
-        <p className="mt-3 text-xs text-[#65756a]">
-          ※見出しをクリックすると記事ページを開きます。
-        </p>
+        <p className="mt-3 text-xs text-[#65756a]">※見出しをクリックすると記事ページを開きます。</p>
       </div>
     );
   }
@@ -309,9 +293,7 @@ function QuickQuestions({
               </span>
               <div className="min-w-0 flex-1">
                 <p className="text-[13px] font-medium">{a.title}</p>
-                <p className="text-[11px] text-[#65756a]">
-                  {isActive ? "回答を生成中…" : a.desc}
-                </p>
+                <p className="text-[11px] text-[#65756a]">{isActive ? "回答を生成中…" : a.desc}</p>
               </div>
               <span className="text-[#426c4c]">›</span>
             </button>

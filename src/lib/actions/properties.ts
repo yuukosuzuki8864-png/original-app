@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCurrentUserId } from "@/lib/auth/session";
-import { getCurrentUserProfile } from "@/lib/queries/user";
 import { parseAmountInput } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { returnToFromForm, safeReturnTo } from "@/lib/return-to";
@@ -19,24 +18,15 @@ function parsePropertyForm(formData: FormData) {
     name: String(formData.get("name") ?? "").trim(),
     address: String(formData.get("address") ?? "").trim(),
     monthlyRent: parseAmountInput(formData.get("monthlyRent")),
-    roomCount: formData.get("roomCount")
-      ? Number(formData.get("roomCount"))
-      : null,
+    roomCount: formData.get("roomCount") ? Number(formData.get("roomCount")) : null,
     postalCode: String(formData.get("postalCode") ?? "").trim() || null,
     area: formData.get("area") ? Number(formData.get("area")) : null,
-    buildingAge: formData.get("buildingAge")
-      ? Number(formData.get("buildingAge"))
-      : null,
+    buildingAge: formData.get("buildingAge") ? Number(formData.get("buildingAge")) : null,
   };
 }
 
-export async function createProperty(
-  _prev: ActionState,
-  formData: FormData,
-): Promise<ActionState> {
+export async function createProperty(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const userId = await getCurrentUserId();
-  const profile = await getCurrentUserProfile();
-  const userName = profile?.profile?.userName ?? "ユーザー";
   const data = parsePropertyForm(formData);
 
   if (!data.name || !data.address || Number.isNaN(data.monthlyRent)) {
@@ -44,7 +34,7 @@ export async function createProperty(
   }
 
   await prisma.property.create({
-    data: { ...data, userId, userName },
+    data: { ...data, userId },
   });
 
   revalidatePath("/properties");
@@ -79,8 +69,13 @@ export async function updateProperty(
 
 export async function deleteProperty(id: bigint, returnTo?: string) {
   const userId = await getCurrentUserId();
-  await prisma.property.deleteMany({ where: { id, userId } });
+  const deleted = await prisma.property.deleteMany({ where: { id, userId } });
+  if (deleted.count === 0) {
+    redirect(safeReturnTo(returnTo, PROPERTIES_LIST));
+  }
   revalidatePath("/properties");
+  revalidatePath("/income");
+  revalidatePath("/expenses");
   revalidatePath("/");
   redirect(safeReturnTo(returnTo, PROPERTIES_LIST));
 }

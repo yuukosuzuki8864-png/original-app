@@ -4,13 +4,7 @@ export const DEMO_USER_ID = "00000000-0000-4000-8000-000000000001";
 export const SESSION_COOKIE = "home_user_id";
 
 /** 収入フォームのカテゴリー（Figma 1-6 / 1-7） */
-export const INCOME_CATEGORY_NAMES = [
-  "家賃",
-  "共益費",
-  "礼金",
-  "更新料",
-  "その他",
-] as const;
+export const INCOME_CATEGORY_NAMES = ["家賃", "共益費", "礼金", "更新料", "その他"] as const;
 
 /** 支出フォームのカテゴリー（Figma 1-9 / 1-10） */
 export const PAYMENT_CATEGORY_NAMES = [
@@ -23,11 +17,7 @@ export const PAYMENT_CATEGORY_NAMES = [
 ] as const;
 
 /** 支出追加フォームで先月額を自動参照するカテゴリー */
-export const PAYMENT_AMOUNT_PREFILL_CATEGORY_NAMES = [
-  "管理費",
-  "保険料",
-  "ローン利息",
-] as const;
+export const PAYMENT_AMOUNT_PREFILL_CATEGORY_NAMES = ["管理費", "保険料", "ローン利息"] as const;
 
 export const NAV_ITEMS = [
   { href: "/", label: "ホーム", icon: "home" as const },
@@ -56,10 +46,7 @@ export const PROPERTY_CATEGORY_NAMES = [
 ] as const;
 
 /** 収入画面の物件種別フィルター（先頭の「全物件」はフィルター解除） */
-export const PROPERTY_TYPE_FILTER_OPTIONS = [
-  "全物件",
-  ...PROPERTY_CATEGORY_NAMES,
-] as const;
+export const PROPERTY_TYPE_FILTER_OPTIONS = ["全物件", ...PROPERTY_CATEGORY_NAMES] as const;
 
 export type PropertyTypeFilter = (typeof PROPERTY_TYPE_FILTER_OPTIONS)[number];
 

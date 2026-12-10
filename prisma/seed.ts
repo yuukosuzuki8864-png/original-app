@@ -7,11 +7,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import bcrypt from "bcryptjs";
 import { Pool } from "pg";
 import { PrismaClient } from "../generated/prisma/client";
-import {
-  addMonthsToTargetMonth,
-  currentTargetMonth,
-  monthRange,
-} from "../src/lib/format";
+import { addMonthsToTargetMonth, currentTargetMonth, monthRange } from "../src/lib/format";
 
 /** ローカル暦の年月の「N日」を Postgres DATE 用の UTC 日付として作る（アプリ本体と同じ） */
 function utcDateInLocalCalendarMonth(base: Date, day: number): Date {
@@ -66,8 +62,6 @@ async function main() {
     include: { profile: true },
   });
 
-  const displayName = user.profile!.userName;
-
   // --- category（物件種別）---
   const categoryApartment = await prisma.category.create({
     data: { name: "アパート" },
@@ -102,35 +96,33 @@ async function main() {
   });
 
   // --- property（物件）Figma: ハイツ１ 70,000 / ホームA 130,000 ---
-  await prisma.property.createMany({
-    data: [
-      {
-        userId: user.id,
-        userName: displayName,
-        categoryId: categoryApartment.id,
-        structureId: structureRc.id,
-        name: "ハイツ１",
-        address: "東京都千代田区○○1-1",
-        monthlyRent: 70000,
-        roomCount: 4,
-        postalCode: "100-0001",
-        area: 85.5,
-        buildingAge: 18,
-      },
-      {
-        userId: user.id,
-        userName: displayName,
-        categoryId: categoryHouse.id,
-        structureId: structureWood.id,
-        name: "ホームA",
-        address: "東京都千代田区○○1-2",
-        monthlyRent: 130000,
-        roomCount: 6,
-        postalCode: "100-0002",
-        area: 120.0,
-        buildingAge: 12,
-      },
-    ],
+  const propertyHeights1 = await prisma.property.create({
+    data: {
+      userId: user.id,
+      categoryId: categoryApartment.id,
+      structureId: structureRc.id,
+      name: "ハイツ１",
+      address: "東京都千代田区○○1-1",
+      monthlyRent: 70000,
+      roomCount: 4,
+      postalCode: "100-0001",
+      area: 85.5,
+      buildingAge: 18,
+    },
+  });
+  const propertyHomeA = await prisma.property.create({
+    data: {
+      userId: user.id,
+      categoryId: categoryHouse.id,
+      structureId: structureWood.id,
+      name: "ホームA",
+      address: "東京都千代田区○○1-2",
+      monthlyRent: 130000,
+      roomCount: 6,
+      postalCode: "100-0002",
+      area: 120.0,
+      buildingAge: 12,
+    },
   });
 
   // --- income_category ---
@@ -141,11 +133,11 @@ async function main() {
     data: { name: "礼金・更新料" },
   });
 
-  // --- payment_category（ER図の列名: 収入名）---
+  // --- payment_category ---
   const paymentCategories = await Promise.all(
-    (
-      ["修繕費", "管理費", "保険料", "固定資産税", "ローン利息", "その他"] as const
-    ).map((name) => prisma.paymentCategory.create({ data: { name } })),
+    (["修繕費", "管理費", "保険料", "固定資産税", "ローン利息", "その他"] as const).map((name) =>
+      prisma.paymentCategory.create({ data: { name } }),
+    ),
   );
   const paymentRepair = paymentCategories[0]!;
   const paymentMgmt = paymentCategories[1]!;
@@ -161,30 +153,27 @@ async function main() {
     data: [
       {
         userId: user.id,
-        userName: displayName,
         incomeCategoryId: incomeRent.id,
         amount: 70000,
-        propertyName: "ハイツ１",
+        propertyId: propertyHeights1.id,
         targetMonth: monthStart,
         receivedAt: utcDateInLocalCalendarMonth(now, 5),
         memo: "当月分家賃",
       },
       {
         userId: user.id,
-        userName: displayName,
         incomeCategoryId: incomeRent.id,
         amount: 150000,
-        propertyName: "ホームA",
+        propertyId: propertyHomeA.id,
         targetMonth: monthStart,
         receivedAt: utcDateInLocalCalendarMonth(now, 7),
         memo: "当月分家賃",
       },
       {
         userId: user.id,
-        userName: displayName,
         incomeCategoryId: incomeKeyMoney.id,
         amount: 110000,
-        propertyName: "ホームA",
+        propertyId: propertyHomeA.id,
         targetMonth: prevMonthStart,
         receivedAt: utcDateInLocalCalendarMonth(
           new Date(now.getFullYear(), now.getMonth() - 1, 1),
@@ -200,10 +189,9 @@ async function main() {
     data: [
       {
         userId: user.id,
-        userName: displayName,
         paymentCategoryId: paymentRepair.id,
         amount: 30000,
-        propertyName: "ハイツ１",
+        propertyId: propertyHeights1.id,
         targetMonth: monthStart,
         paidAt: utcDateInLocalCalendarMonth(now, 10),
         payee: "修繕業者A",
@@ -211,10 +199,9 @@ async function main() {
       },
       {
         userId: user.id,
-        userName: displayName,
         paymentCategoryId: paymentFixedAssetTax.id,
         amount: 40000,
-        propertyName: "ホームA",
+        propertyId: propertyHomeA.id,
         targetMonth: monthStart,
         paidAt: utcDateInLocalCalendarMonth(now, 15),
         payee: "千代田区",
@@ -222,10 +209,9 @@ async function main() {
       },
       {
         userId: user.id,
-        userName: displayName,
         paymentCategoryId: paymentMgmt.id,
         amount: 30000,
-        propertyName: "ハイツ１",
+        propertyId: propertyHeights1.id,
         targetMonth: monthStart,
         paidAt: utcDateInLocalCalendarMonth(now, 25),
         payee: "管理会社B",
@@ -255,7 +241,7 @@ async function main() {
   });
 
   console.log("ER図準拠のデータ投入が完了しました");
-  console.log(`  user: ${DEMO_EMAIL} / ${displayName}`);
+  console.log(`  user: ${DEMO_EMAIL} / ${DEMO_USER_NAME}`);
   console.log(
     `  今月収支: 収入 ${summary.incomeSum} / 支出 ${summary.paymentSum} / 差額 ${summary.balance}`,
   );

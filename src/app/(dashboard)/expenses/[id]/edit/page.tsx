@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { deletePayment, updatePayment } from "@/lib/actions/payment";
 import { getCurrentUserId } from "@/lib/auth/session";
 import { toDateInputValue, toMonthInputValue } from "@/lib/format";
-import { listPaymentCategories, listPropertyNamesForUser } from "@/lib/queries/lookups";
+import { listPaymentCategories, listPropertyOptionsForUser } from "@/lib/queries/lookups";
 import { getPaymentById } from "@/lib/queries/transactions";
 import { safeReturnTo } from "@/lib/return-to";
 
@@ -20,10 +20,10 @@ export default async function EditExpensePage({ params, searchParams }: Props) {
   const paymentId = BigInt(id);
   const userId = await getCurrentUserId();
 
-  const [payment, categories, propertyNames] = await Promise.all([
+  const [payment, categories, properties] = await Promise.all([
     getPaymentById(paymentId),
     listPaymentCategories(),
-    listPropertyNamesForUser(userId),
+    listPropertyOptionsForUser(userId),
   ]);
 
   if (!payment) {
@@ -38,12 +38,12 @@ export default async function EditExpensePage({ params, searchParams }: Props) {
       <PageHeader
         breadcrumb="支出 / 編集"
         title="支出を編集・削除"
-        description={`${payment.propertyName} の支出記録を更新できます。`}
+        description={`${payment.property.name} の支出記録を更新できます。`}
       />
       <PaymentForm
         action={update}
         categories={categories}
-        propertyNames={propertyNames}
+        properties={properties}
         cancelHref={returnTo}
         returnTo={returnTo}
         deleteFormAction={remove}
@@ -51,7 +51,7 @@ export default async function EditExpensePage({ params, searchParams }: Props) {
           paymentCategoryId: payment.paymentCategoryId,
           paymentCategoryName: payment.paymentCategory.name,
           amount: payment.amount,
-          propertyName: payment.propertyName,
+          propertyId: payment.propertyId,
           targetMonth: toMonthInputValue(payment.targetMonth),
           paidAt: toDateInputValue(payment.paidAt),
           payee: payment.payee,

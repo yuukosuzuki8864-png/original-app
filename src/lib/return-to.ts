@@ -16,10 +16,7 @@ export function buildReturnToPath(
 }
 
 /** オープンリダイレクトを防ぎつつ、許可した一覧 URL だけ受け入れる */
-export function safeReturnTo(
-  value: string | undefined | null,
-  fallback: string,
-): string {
+export function safeReturnTo(value: string | undefined | null, fallback: string): string {
   if (!value) {
     return fallback;
   }

@@ -4,8 +4,7 @@ import { formatYen } from "@/lib/format";
 
 export function IncomeSummaryCard({ summary }: { summary: IncomeMonthSummary }) {
   const progressWidth = `${summary.progressPct}%`;
-  const paidPropertyCount =
-    summary.expectedPropertyCount - summary.unpaidPropertyCount;
+  const paidPropertyCount = summary.expectedPropertyCount - summary.unpaidPropertyCount;
   const progressLabel =
     summary.expectedPropertyCount > 0
       ? `${paidPropertyCount} / ${summary.expectedPropertyCount}件 ${summary.progressPct}%`
@@ -27,18 +26,11 @@ export function IncomeSummaryCard({ summary }: { summary: IncomeMonthSummary }) 
       ? `登録物件 ${summary.expectedPropertyCount}件の家賃合計`
       : `今月の記録 ${summary.receivedRecordCount}件`;
 
-  const rentReceivedTotal = Math.max(
-    0,
-    summary.expectedTotal - summary.unpaidTotal,
-  );
+  const rentReceivedTotal = Math.max(0, summary.expectedTotal - summary.unpaidTotal);
   const receivedShare =
-    summary.expectedTotal > 0
-      ? Math.round((rentReceivedTotal / summary.expectedTotal) * 100)
-      : 0;
+    summary.expectedTotal > 0 ? Math.round((rentReceivedTotal / summary.expectedTotal) * 100) : 0;
   const unpaidShare =
-    summary.expectedTotal > 0
-      ? Math.round((summary.unpaidTotal / summary.expectedTotal) * 100)
-      : 0;
+    summary.expectedTotal > 0 ? Math.round((summary.unpaidTotal / summary.expectedTotal) * 100) : 0;
 
   return (
     <section className="overflow-hidden rounded-xl border border-[#dce2da] bg-white">
@@ -164,9 +156,7 @@ function StatusCard({
   }[variant];
 
   return (
-    <div
-      className={`rounded-xl border px-4 py-4 ${styles.container}`}
-    >
+    <div className={`rounded-xl border px-4 py-4 ${styles.container}`}>
       <div className="flex items-start justify-between gap-2">
         <p className={`text-sm font-semibold ${styles.label}`}>{label}</p>
         <Icon className={`h-5 w-5 shrink-0 ${styles.icon}`} strokeWidth={1.75} aria-hidden />

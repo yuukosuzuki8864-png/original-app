@@ -3,8 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCurrentUserId } from "@/lib/auth/session";
-import { getCurrentUserProfile } from "@/lib/queries/user";
-import { assertUserPropertyName } from "@/lib/actions/validate-property";
+import { assertUserPropertyId } from "@/lib/actions/validate-property";
 import { parseAmountInput, parseDateInput, parseYearMonthInput } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { returnToFromForm, safeReturnTo } from "@/lib/return-to";
@@ -13,12 +12,24 @@ const INCOME_LIST = "/income";
 
 export type ActionState = { error?: string };
 
+function parsePropertyIdFromForm(formData: FormData): bigint | null {
+  const raw = String(formData.get("propertyId") ?? "").trim();
+  if (!raw) {
+    return null;
+  }
+  try {
+    return BigInt(raw);
+  } catch {
+    return null;
+  }
+}
+
 function parseIncomeForm(formData: FormData) {
   const receivedAtRaw = String(formData.get("receivedAt") ?? "");
   return {
     incomeCategoryId: BigInt(String(formData.get("incomeCategoryId"))),
     amount: parseAmountInput(formData.get("amount")),
-    propertyName: String(formData.get("propertyName") ?? "").trim(),
+    propertyId: parsePropertyIdFromForm(formData),
     targetMonth: parseYearMonthInput(String(formData.get("targetMonth"))),
     receivedAt: receivedAtRaw ? parseDateInput(receivedAtRaw) : new Date(NaN),
     memo: String(formData.get("memo") ?? "").trim() || null,
@@ -26,7 +37,7 @@ function parseIncomeForm(formData: FormData) {
 }
 
 function validateIncomeForm(data: ReturnType<typeof parseIncomeForm>): string | null {
-  if (!data.propertyName) {
+  if (data.propertyId === null) {
     return "物件を選択してください。";
   }
   if (Number.isNaN(data.amount) || data.amount <= 0) {
@@ -41,13 +52,8 @@ function validateIncomeForm(data: ReturnType<typeof parseIncomeForm>): string | 
   return null;
 }
 
-export async function createIncome(
-  _prev: ActionState,
-  formData: FormData,
-): Promise<ActionState> {
+export async function createIncome(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const userId = await getCurrentUserId();
-  const profile = await getCurrentUserProfile();
-  const userName = profile?.profile?.userName ?? "ユーザー";
   const data = parseIncomeForm(formData);
 
   const validationError = validateIncomeForm(data);
@@ -55,7 +61,7 @@ export async function createIncome(
     return { error: validationError };
   }
 
-  const propertyError = await assertUserPropertyName(userId, data.propertyName);
+  const propertyError = await assertUserPropertyId(userId, data.propertyId!);
   if (propertyError) {
     return { error: propertyError };
   }
@@ -63,10 +69,9 @@ export async function createIncome(
   await prisma.income.create({
     data: {
       userId,
-      userName,
       incomeCategoryId: data.incomeCategoryId,
       amount: data.amount,
-      propertyName: data.propertyName,
+      propertyId: data.propertyId!,
       targetMonth: data.targetMonth!,
       receivedAt: data.receivedAt,
       memo: data.memo,
@@ -96,7 +101,7 @@ export async function updateIncome(
     return { error: validationError };
   }
 
-  const propertyError = await assertUserPropertyName(userId, data.propertyName);
+  const propertyError = await assertUserPropertyId(userId, data.propertyId!);
   if (propertyError) {
     return { error: propertyError };
   }
@@ -106,7 +111,7 @@ export async function updateIncome(
     data: {
       incomeCategoryId: data.incomeCategoryId,
       amount: data.amount,
-      propertyName: data.propertyName,
+      propertyId: data.propertyId!,
       targetMonth: data.targetMonth!,
       receivedAt: data.receivedAt,
       memo: data.memo,

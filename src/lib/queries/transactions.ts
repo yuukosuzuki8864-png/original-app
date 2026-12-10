@@ -7,7 +7,7 @@ export async function listIncomes() {
   const userId = await getCurrentUserId();
   return prisma.income.findMany({
     where: { userId },
-    include: { incomeCategory: true },
+    include: { incomeCategory: true, property: true },
     orderBy: [{ updatedAt: "desc" }, { targetMonth: "desc" }, { receivedAt: "desc" }],
   });
 }
@@ -16,7 +16,7 @@ export async function getIncomeById(id: bigint) {
   const userId = await getCurrentUserId();
   return prisma.income.findFirst({
     where: { id, userId },
-    include: { incomeCategory: true },
+    include: { incomeCategory: true, property: true },
   });
 }
 
@@ -25,7 +25,7 @@ export async function listPayments() {
   const userId = await getCurrentUserId();
   return prisma.payment.findMany({
     where: { userId },
-    include: { paymentCategory: true },
+    include: { paymentCategory: true, property: true },
     orderBy: [{ targetMonth: "desc" }, { paidAt: "desc" }],
   });
 }
@@ -34,6 +34,6 @@ export async function getPaymentById(id: bigint) {
   const userId = await getCurrentUserId();
   return prisma.payment.findFirst({
     where: { id, userId },
-    include: { paymentCategory: true },
+    include: { paymentCategory: true, property: true },
   });
 }

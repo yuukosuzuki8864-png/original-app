@@ -1,10 +1,5 @@
 import Link from "next/link";
-import {
-  Building2,
-  CreditCard,
-  Home,
-  Wallet,
-} from "lucide-react";
+import { Building2, CreditCard, Home, Wallet } from "lucide-react";
 import { NAV_ITEMS } from "@/lib/constants";
 
 const iconMap = {
@@ -43,9 +38,7 @@ export function Sidebar({ pathname }: { pathname: string }) {
             >
               <Icon className="h-6 w-6 shrink-0" strokeWidth={1.75} />
               <span className="flex-1">{item.label}</span>
-              {active ? (
-                <span className="h-[5px] w-[5px] rounded-full bg-[#65966a]" />
-              ) : null}
+              {active ? <span className="h-[5px] w-[5px] rounded-full bg-[#65966a]" /> : null}
             </Link>
           );
         })}

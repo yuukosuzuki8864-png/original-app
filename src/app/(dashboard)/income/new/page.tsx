@@ -5,7 +5,7 @@ import { getCurrentUserId } from "@/lib/auth/session";
 import {
   listIncomeCategories,
   listPropertyMonthlyRentsForUser,
-  listPropertyNamesForUser,
+  listPropertyOptionsForUser,
 } from "@/lib/queries/lookups";
 import { safeReturnTo } from "@/lib/return-to";
 
@@ -15,9 +15,9 @@ export default async function NewIncomePage({ searchParams }: Props) {
   const query = await searchParams;
   const returnTo = safeReturnTo(query.returnTo, "/income");
   const userId = await getCurrentUserId();
-  const [categories, propertyNames, propertyRents] = await Promise.all([
+  const [categories, properties, propertyRents] = await Promise.all([
     listIncomeCategories(),
-    listPropertyNamesForUser(userId),
+    listPropertyOptionsForUser(userId),
     listPropertyMonthlyRentsForUser(userId),
   ]);
 
@@ -31,7 +31,7 @@ export default async function NewIncomePage({ searchParams }: Props) {
       <IncomeForm
         action={createIncome}
         categories={categories}
-        propertyNames={propertyNames}
+        properties={properties}
         propertyRents={propertyRents}
         cancelHref={returnTo}
         returnTo={returnTo}

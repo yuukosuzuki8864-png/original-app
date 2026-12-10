@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { deleteProperty, updateProperty } from "@/lib/actions/properties";
 import { listCategories, listStructures } from "@/lib/queries/lookups";
 import { getPropertyById } from "@/lib/queries/properties";
+import { propertyDeleteConfirmMessage } from "@/lib/property-delete-confirm";
 import { safeReturnTo } from "@/lib/return-to";
 
 type Props = {
@@ -44,6 +45,7 @@ export default async function EditPropertyPage({ params, searchParams }: Props) 
         returnTo={returnTo}
         submitLabel="保存"
         deleteFormAction={remove}
+        deleteConfirmMessage={propertyDeleteConfirmMessage(property.name, property._count)}
         currentStructure={property.structure}
         defaultValues={{
           categoryId: property.categoryId,

@@ -24,17 +24,11 @@ export function FormattedAmountInput({
 }) {
   const isControlled = controlledDigits !== undefined;
   const initialDigits =
-    defaultValue !== undefined && !Number.isNaN(defaultValue)
-      ? String(defaultValue)
-      : "";
+    defaultValue !== undefined && !Number.isNaN(defaultValue) ? String(defaultValue) : "";
 
-  const [uncontrolledDisplay, setUncontrolledDisplay] = useState(
-    formatAmountDigits(initialDigits),
-  );
+  const [uncontrolledDisplay, setUncontrolledDisplay] = useState(formatAmountDigits(initialDigits));
 
-  const display = isControlled
-    ? formatAmountDigits(controlledDigits)
-    : uncontrolledDisplay;
+  const display = isControlled ? formatAmountDigits(controlledDigits) : uncontrolledDisplay;
 
   return (
     <input

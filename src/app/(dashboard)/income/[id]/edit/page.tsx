@@ -7,7 +7,7 @@ import { toDateInputValue, toMonthInputValue } from "@/lib/format";
 import {
   listIncomeCategories,
   listPropertyMonthlyRentsForUser,
-  listPropertyNamesForUser,
+  listPropertyOptionsForUser,
 } from "@/lib/queries/lookups";
 import { getIncomeById } from "@/lib/queries/transactions";
 import { safeReturnTo } from "@/lib/return-to";
@@ -24,10 +24,10 @@ export default async function EditIncomePage({ params, searchParams }: Props) {
   const incomeId = BigInt(id);
   const userId = await getCurrentUserId();
 
-  const [income, categories, propertyNames, propertyRents] = await Promise.all([
+  const [income, categories, properties, propertyRents] = await Promise.all([
     getIncomeById(incomeId),
     listIncomeCategories(),
-    listPropertyNamesForUser(userId),
+    listPropertyOptionsForUser(userId),
     listPropertyMonthlyRentsForUser(userId),
   ]);
 
@@ -43,12 +43,12 @@ export default async function EditIncomePage({ params, searchParams }: Props) {
       <PageHeader
         breadcrumb="収入 / 編集"
         title="収入を編集・削除"
-        description={`${income.propertyName} の収入記録を更新できます。`}
+        description={`${income.property.name} の収入記録を更新できます。`}
       />
       <IncomeForm
         action={update}
         categories={categories}
-        propertyNames={propertyNames}
+        properties={properties}
         propertyRents={propertyRents}
         cancelHref={returnTo}
         returnTo={returnTo}
@@ -57,7 +57,7 @@ export default async function EditIncomePage({ params, searchParams }: Props) {
           incomeCategoryId: income.incomeCategoryId,
           incomeCategoryName: income.incomeCategory.name,
           amount: income.amount,
-          propertyName: income.propertyName,
+          propertyId: income.propertyId,
           targetMonth: toMonthInputValue(income.targetMonth),
           receivedAt: toDateInputValue(income.receivedAt),
           memo: income.memo,

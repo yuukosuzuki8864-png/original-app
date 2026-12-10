@@ -14,11 +14,7 @@ import {
 } from "@/lib/income-view";
 import { listProperties } from "@/lib/queries/properties";
 import { listIncomes } from "@/lib/queries/transactions";
-import {
-  buildReturnToPath,
-  editHrefWithReturn,
-  newHrefWithReturn,
-} from "@/lib/return-to";
+import { buildReturnToPath, editHrefWithReturn, newHrefWithReturn } from "@/lib/return-to";
 
 type IncomePageProps = {
   searchParams: Promise<{ month?: string; property?: string }>;
@@ -28,23 +24,13 @@ export default async function IncomePage({ searchParams }: IncomePageProps) {
   const params = await searchParams;
   const selectedMonth = parseMonthSearchParam(params.month);
 
-  const [incomes, properties] = await Promise.all([
-    listIncomes(),
-    listProperties(),
-  ]);
+  const [incomes, properties] = await Promise.all([listIncomes(), listProperties()]);
 
   const propertyNames = propertyNamesInDisplayOrder(properties);
-  const propertyFilter = normalizePropertyNameFilter(
-    params.property,
-    propertyNames,
-  );
+  const propertyFilter = normalizePropertyNameFilter(params.property, propertyNames);
 
   const filteredProperties = filterPropertiesByName(properties, propertyFilter);
-  const filteredIncomes = filterIncomesForView(
-    incomes,
-    selectedMonth,
-    propertyFilter,
-  );
+  const filteredIncomes = filterIncomesForView(incomes, selectedMonth, propertyFilter);
   const summary = summarizeIncomeMonth(filteredIncomes, filteredProperties);
   const returnTo = buildReturnToPath("/income", {
     month: params.month,
@@ -62,11 +48,7 @@ export default async function IncomePage({ searchParams }: IncomePageProps) {
           label: "収入を追加",
         }}
       />
-      <Suspense
-        fallback={
-          <div className="h-10 animate-pulse rounded-lg bg-[#eceeed]" />
-        }
-      >
+      <Suspense fallback={<div className="h-10 animate-pulse rounded-lg bg-[#eceeed]" />}>
         <IncomeToolbar
           monthParam={params.month}
           propertyFilter={propertyFilter}
@@ -102,22 +84,18 @@ function TransactionList({
           className="flex flex-col gap-2 rounded-xl border border-[#dce2da] bg-white p-4 sm:flex-row sm:items-center sm:justify-between"
         >
           <div>
-            <p className="font-semibold">{item.propertyName}</p>
+            <p className="font-semibold">{item.property.name}</p>
             <p className="text-sm text-[#7c8985]">
               {item.incomeCategory.name} · {formatYearMonth(item.targetMonth)}
             </p>
-            {item.memo ? (
-              <p className="text-xs text-[#65756a]">{item.memo}</p>
-            ) : null}
+            {item.memo ? <p className="text-xs text-[#65756a]">{item.memo}</p> : null}
           </div>
           <div className="flex flex-wrap items-center gap-4">
-            <p className="text-xl font-bold text-[#426c4c]">
-              {formatYen(item.amount)}
-            </p>
+            <p className="text-xl font-bold text-[#426c4c]">{formatYen(item.amount)}</p>
             <TransactionRowActions
               editHref={editHrefWithReturn(`/income/${item.id}/edit`, returnTo)}
               deleteAction={deleteIncome.bind(null, item.id, returnTo)}
-              deleteConfirmMessage={`「${item.propertyName}」の収入（${item.incomeCategory.name}）を本当に削除してよろしいですか？\nこの操作は取り消せません。`}
+              deleteConfirmMessage={`「${item.property.name}」の収入（${item.incomeCategory.name}）を本当に削除してよろしいですか？\nこの操作は取り消せません。`}
             />
           </div>
         </li>

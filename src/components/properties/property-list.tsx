@@ -1,6 +1,7 @@
 import { TransactionRowActions } from "@/components/transactions/transaction-row-actions";
 import { deleteProperty } from "@/lib/actions/properties";
 import { formatYen } from "@/lib/format";
+import { propertyDeleteConfirmMessage } from "@/lib/property-delete-confirm";
 import { listProperties } from "@/lib/queries/properties";
 import { editHrefWithReturn } from "@/lib/return-to";
 
@@ -33,7 +34,7 @@ export function PropertyList({ properties, returnTo }: PropertyListProps) {
             <TransactionRowActions
               editHref={editHrefWithReturn(`/properties/${p.id}/edit`, returnTo)}
               deleteAction={deleteProperty.bind(null, p.id, returnTo)}
-              deleteConfirmMessage={`「${p.name}」を本当に削除してよろしいですか？\nこの操作は取り消せません。`}
+              deleteConfirmMessage={propertyDeleteConfirmMessage(p.name, p._count)}
             />
           </li>
         ))}
@@ -46,7 +47,7 @@ export function PropertyList({ properties, returnTo }: PropertyListProps) {
               <th className="px-3 py-2.5 font-medium">物件名</th>
               <th className="px-3 py-2.5 font-medium">種別・構造</th>
               <th className="hidden px-3 py-2.5 font-medium lg:table-cell">住所</th>
-              <th className="px-3 py-2.5 font-medium">月収</th>
+              <th className="px-3 py-2.5 font-medium">想定家賃</th>
               <th className="hidden px-3 py-2.5 font-medium lg:table-cell">部屋数</th>
               <th className="px-3 py-2.5 font-medium">操作</th>
             </tr>
@@ -73,12 +74,9 @@ export function PropertyList({ properties, returnTo }: PropertyListProps) {
                 <td className="hidden px-3 py-2.5 lg:table-cell">{p.roomCount ?? "—"}</td>
                 <td className="px-3 py-2.5">
                   <TransactionRowActions
-                    editHref={editHrefWithReturn(
-                      `/properties/${p.id}/edit`,
-                      returnTo,
-                    )}
+                    editHref={editHrefWithReturn(`/properties/${p.id}/edit`, returnTo)}
                     deleteAction={deleteProperty.bind(null, p.id, returnTo)}
-                    deleteConfirmMessage={`「${p.name}」を本当に削除してよろしいですか？\nこの操作は取り消せません。`}
+                    deleteConfirmMessage={propertyDeleteConfirmMessage(p.name, p._count)}
                   />
                 </td>
               </tr>

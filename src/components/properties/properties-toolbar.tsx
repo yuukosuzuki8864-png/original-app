@@ -1,16 +1,9 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import {
-  PROPERTY_TYPE_FILTER_OPTIONS,
-  type PropertyTypeFilter,
-} from "@/lib/constants";
+import { PROPERTY_TYPE_FILTER_OPTIONS, type PropertyTypeFilter } from "@/lib/constants";
 
-export function PropertiesToolbar({
-  typeFilter,
-}: {
-  typeFilter: PropertyTypeFilter;
-}) {
+export function PropertiesToolbar({ typeFilter }: { typeFilter: PropertyTypeFilter }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();

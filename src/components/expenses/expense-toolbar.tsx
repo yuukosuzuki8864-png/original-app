@@ -44,9 +44,7 @@ export function ExpenseToolbar({
         <button
           type="button"
           aria-label="前の月"
-          onClick={() =>
-            pushView(addMonthsToTargetMonth(selectedMonth, -1), propertyFilter)
-          }
+          onClick={() => pushView(addMonthsToTargetMonth(selectedMonth, -1), propertyFilter)}
           className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#dce2da] bg-white text-[#354a43] shadow-sm transition hover:bg-[#f6faf4]"
         >
           <ChevronLeft className="h-5 w-5" aria-hidden />
@@ -57,9 +55,7 @@ export function ExpenseToolbar({
         <button
           type="button"
           aria-label="次の月"
-          onClick={() =>
-            pushView(addMonthsToTargetMonth(selectedMonth, 1), propertyFilter)
-          }
+          onClick={() => pushView(addMonthsToTargetMonth(selectedMonth, 1), propertyFilter)}
           className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#dce2da] bg-white text-[#354a43] shadow-sm transition hover:bg-[#f6faf4]"
         >
           <ChevronRight className="h-5 w-5" aria-hidden />
@@ -72,9 +68,7 @@ export function ExpenseToolbar({
           <button
             type="button"
             className="rounded-full border border-[#dce2da] bg-white px-3 py-1 text-xs text-[#65966a] transition hover:bg-[#f6faf4]"
-            onClick={() =>
-              pushView(parseMonthSearchParam(undefined), propertyFilter)
-            }
+            onClick={() => pushView(parseMonthSearchParam(undefined), propertyFilter)}
           >
             今月へ
           </button>

@@ -4,34 +4,34 @@ FigmaデザインとER図に基づく、**Next.js + TypeScript + Tailwind CSS + 
 
 ## 要件定義
 
-| 項目 | 内容 |
-|------|------|
-| **対象ユーザー** | 賃貸物件を複数持つ個人オーナー |
-| **課題** | 物件・収入・支出がバラバラで、月次の収支把握に手間がかかる |
-| **目的** | 物件情報と入出金を一か所で管理し、月次収支をすぐ確認できるようにする |
-| **独自要素** | Figma準拠UIに加え、自前認証・Prisma CRUD、OpenAI 連携の AI アドバイザー |
+| 項目             | 内容                                                                    |
+| ---------------- | ----------------------------------------------------------------------- |
+| **対象ユーザー** | 賃貸物件を複数持つ個人オーナー                                          |
+| **課題**         | 物件・収入・支出がバラバラで、月次の収支把握に手間がかかる              |
+| **目的**         | 物件情報と入出金を一か所で管理し、月次収支をすぐ確認できるようにする    |
+| **独自要素**     | Figma準拠UIに加え、自前認証・Prisma CRUD、OpenAI 連携の AI アドバイザー |
 
 詳細な画面・DB の説明は [docs/BEGINNER_GUIDE.md](docs/BEGINNER_GUIDE.md) §1 を参照。
 
 ## クイックスタート
 
-| 手順 | コマンド |
-|------|----------|
-| 依存関係 | `npm install` |
-| 環境変数 | `.env.example` を `.env` にコピーして値を設定 |
-| DBマイグレーション | `npm run db:migrate` |
-| サンプルデータ | `npm run db:seed` |
-| 開発サーバー | `npm run dev` |
+| 手順               | コマンド                                      |
+| ------------------ | --------------------------------------------- |
+| 依存関係           | `npm install`                                 |
+| 環境変数           | `.env.example` を `.env` にコピーして値を設定 |
+| DBマイグレーション | `npm run db:migrate`                          |
+| サンプルデータ     | `npm run db:seed`                             |
+| 開発サーバー       | `npm run dev`                                 |
 
 ブラウザで [http://localhost:3000](http://localhost:3000) を開きます。
 
 ## デモ環境（本番）
 
-| 項目 | 内容 |
-|------|------|
-| **デモ URL** | https://original-app-dev-1aff.vercel.app |
-| **ログイン** | `owner@example.com` / `demo` |
-| **DB** | Supabase（Vercel の `DATABASE_URL` と同じプロジェクト） |
+| 項目         | 内容                                                    |
+| ------------ | ------------------------------------------------------- |
+| **デモ URL** | https://original-app-dev-1aff.vercel.app                |
+| **ログイン** | `owner@example.com` / `demo`                            |
+| **DB**       | Supabase（Vercel の `DATABASE_URL` と同じプロジェクト） |
 
 ### 3つの要素の関係
 
@@ -64,15 +64,15 @@ GitHub (main) ──デプロイ──► Vercel (Next.js)
 
 **Settings → Deployment Protection** で触るのは、基本的に一番上の **Vercel Authentication** だけで十分です（Hobby では Password Protection は Pro 専用のためグレーアウトします）。
 
-| 画面の項目 | 公開デモ用に選ぶ？ | 理由 |
-|------------|-------------------|------|
-| **Vercel Authentication** のトグル | **ここを操作する** | ON のままだと未ログイン訪問者が Vercel ログインに飛ばされる |
-| 直下のドロップダウン（保護範囲） | 状況で切り替え | 下記「パターン A / B」 |
-| Password Protection | 選ばない（Hobby では不可） | 有料プラン機能 |
-| Trusted IPs / Trusted Sources | 選ばない | 社内 IP や CI 向け。公開デモには不要 |
-| Shareable Links | 通常は使わない | デプロイごとの一時リンク。README の固定 URL 向きではない |
-| Deployment Protection Exceptions | 通常は使わない | **プレビュー用ドメイン**を保護から外す用途 |
-| OPTIONS Allowlist / Protected Sourcemaps | 触らない | CORS・ソースマップ用。サイト公開とは無関係 |
+| 画面の項目                               | 公開デモ用に選ぶ？         | 理由                                                        |
+| ---------------------------------------- | -------------------------- | ----------------------------------------------------------- |
+| **Vercel Authentication** のトグル       | **ここを操作する**         | ON のままだと未ログイン訪問者が Vercel ログインに飛ばされる |
+| 直下のドロップダウン（保護範囲）         | 状況で切り替え             | 下記「パターン A / B」                                      |
+| Password Protection                      | 選ばない（Hobby では不可） | 有料プラン機能                                              |
+| Trusted IPs / Trusted Sources            | 選ばない                   | 社内 IP や CI 向け。公開デモには不要                        |
+| Shareable Links                          | 通常は使わない             | デプロイごとの一時リンク。README の固定 URL 向きではない    |
+| Deployment Protection Exceptions         | 通常は使わない             | **プレビュー用ドメイン**を保護から外す用途                  |
+| OPTIONS Allowlist / Protected Sourcemaps | 触らない                   | CORS・ソースマップ用。サイト公開とは無関係                  |
 
 **パターン A（提出・ポートフォリオ向け・おすすめ）**
 
@@ -105,11 +105,11 @@ GitHub (main) ──デプロイ──► Vercel (Next.js)
 
 ### AI駆動開発（Cursor / Claude Code）
 
-| 種別 | 場所 | 内容 |
-|------|------|------|
-| **Cursor rules** | `.cursor/rules/original-app.mdc` | スタック・Prisma のみ DB・認証の前提 |
-| **MCP** | `.cursor/mcp.json` | Figma / Supabase（read-only）/ **GitHub** |
-| **Claude Code スラッシュ** | `.claude/commands/*.md` | レビュー用カスタムコマンド（3本） |
+| 種別                       | 場所                             | 内容                                      |
+| -------------------------- | -------------------------------- | ----------------------------------------- |
+| **Cursor rules**           | `.cursor/rules/original-app.mdc` | スタック・Prisma のみ DB・認証の前提      |
+| **MCP**                    | `.cursor/mcp.json`               | Figma / Supabase（read-only）/ **GitHub** |
+| **Claude Code スラッシュ** | `.claude/commands/*.md`          | レビュー用カスタムコマンド（3本）         |
 
 **GitHub MCP の設定（提出時の説明用）**
 
@@ -133,4 +133,4 @@ GitHub (main) ──デプロイ──► Vercel (Next.js)
 
 - [Figma デザイン](https://www.figma.com/design/O0mixcM4plkYZJ21Ca47ab/)
 - Supabase REST: `https://uhzziedpkamfakqatuuk.supabase.co/rest/v1/`
-- ER図: `docs/assets/er-diagram.png`
+- ER図: `docs/assets/er-diagram.png`（編集用ソース: `docs/assets/er-diagram.dio`）

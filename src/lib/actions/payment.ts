@@ -3,8 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCurrentUserId } from "@/lib/auth/session";
-import { getCurrentUserProfile } from "@/lib/queries/user";
-import { assertUserPropertyName } from "@/lib/actions/validate-property";
+import { assertUserPropertyId } from "@/lib/actions/validate-property";
 import { parseAmountInput, parseDateInput, parseYearMonthInput } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { returnToFromForm, safeReturnTo } from "@/lib/return-to";
@@ -13,12 +12,24 @@ const EXPENSES_LIST = "/expenses";
 
 export type ActionState = { error?: string };
 
+function parsePropertyIdFromForm(formData: FormData): bigint | null {
+  const raw = String(formData.get("propertyId") ?? "").trim();
+  if (!raw) {
+    return null;
+  }
+  try {
+    return BigInt(raw);
+  } catch {
+    return null;
+  }
+}
+
 function parsePaymentForm(formData: FormData) {
   const paidAtRaw = String(formData.get("paidAt") ?? "");
   return {
     paymentCategoryId: BigInt(String(formData.get("paymentCategoryId"))),
     amount: parseAmountInput(formData.get("amount")),
-    propertyName: String(formData.get("propertyName") ?? "").trim(),
+    propertyId: parsePropertyIdFromForm(formData),
     targetMonth: parseYearMonthInput(String(formData.get("targetMonth"))),
     paidAt: paidAtRaw ? parseDateInput(paidAtRaw) : new Date(NaN),
     payee: String(formData.get("payee") ?? "").trim() || null,
@@ -27,7 +38,7 @@ function parsePaymentForm(formData: FormData) {
 }
 
 function validatePaymentForm(data: ReturnType<typeof parsePaymentForm>): string | null {
-  if (!data.propertyName) {
+  if (data.propertyId === null) {
     return "物件を選択してください。";
   }
   if (Number.isNaN(data.amount) || data.amount <= 0) {
@@ -42,13 +53,8 @@ function validatePaymentForm(data: ReturnType<typeof parsePaymentForm>): string 
   return null;
 }
 
-export async function createPayment(
-  _prev: ActionState,
-  formData: FormData,
-): Promise<ActionState> {
+export async function createPayment(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const userId = await getCurrentUserId();
-  const profile = await getCurrentUserProfile();
-  const userName = profile?.profile?.userName ?? "ユーザー";
   const data = parsePaymentForm(formData);
 
   const validationError = validatePaymentForm(data);
@@ -56,7 +62,7 @@ export async function createPayment(
     return { error: validationError };
   }
 
-  const propertyError = await assertUserPropertyName(userId, data.propertyName);
+  const propertyError = await assertUserPropertyId(userId, data.propertyId!);
   if (propertyError) {
     return { error: propertyError };
   }
@@ -64,10 +70,9 @@ export async function createPayment(
   await prisma.payment.create({
     data: {
       userId,
-      userName,
       paymentCategoryId: data.paymentCategoryId,
       amount: data.amount,
-      propertyName: data.propertyName,
+      propertyId: data.propertyId!,
       targetMonth: data.targetMonth!,
       paidAt: data.paidAt,
       payee: data.payee,
@@ -98,7 +103,7 @@ export async function updatePayment(
     return { error: validationError };
   }
 
-  const propertyError = await assertUserPropertyName(userId, data.propertyName);
+  const propertyError = await assertUserPropertyId(userId, data.propertyId!);
   if (propertyError) {
     return { error: propertyError };
   }
@@ -108,7 +113,7 @@ export async function updatePayment(
     data: {
       paymentCategoryId: data.paymentCategoryId,
       amount: data.amount,
-      propertyName: data.propertyName,
+      propertyId: data.propertyId!,
       targetMonth: data.targetMonth!,
       paidAt: data.paidAt,
       payee: data.payee,

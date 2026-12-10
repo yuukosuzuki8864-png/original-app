@@ -3,10 +3,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { PropertyList } from "@/components/properties/property-list";
 import { PropertiesToolbar } from "@/components/properties/properties-toolbar";
 import type { PropertyTypeFilter } from "@/lib/constants";
-import {
-  filterPropertiesByType,
-  normalizePropertyTypeFilter,
-} from "@/lib/income-view";
+import { filterPropertiesByType, normalizePropertyTypeFilter } from "@/lib/income-view";
 import { listProperties } from "@/lib/queries/properties";
 import { buildReturnToPath, newHrefWithReturn } from "@/lib/return-to";
 
@@ -14,9 +11,7 @@ type PropertiesPageProps = {
   searchParams: Promise<{ type?: string }>;
 };
 
-export default async function PropertiesPage({
-  searchParams,
-}: PropertiesPageProps) {
+export default async function PropertiesPage({ searchParams }: PropertiesPageProps) {
   const params = await searchParams;
   const typeFilter = normalizePropertyTypeFilter(params.type);
   const properties = await listProperties();
@@ -34,11 +29,7 @@ export default async function PropertiesPage({
           label: "物件を追加",
         }}
       />
-      <Suspense
-        fallback={
-          <div className="h-10 animate-pulse rounded-lg bg-[#eceeed]" />
-        }
-      >
+      <Suspense fallback={<div className="h-10 animate-pulse rounded-lg bg-[#eceeed]" />}>
         <PropertiesToolbar typeFilter={typeFilter} />
       </Suspense>
       <PropertyGrid

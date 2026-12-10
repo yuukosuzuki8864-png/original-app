@@ -19,8 +19,7 @@ export const metadata: Metadata = {
     default: "物件管理アプリ HOME",
     template: "%s | HOME",
   },
-  description:
-    "物件・収入・支出を一元管理し、AIアドバイザーで経営をサポートする物件管理アプリ",
+  description: "物件・収入・支出を一元管理し、AIアドバイザーで経営をサポートする物件管理アプリ",
   applicationName: "HOME",
   appleWebApp: {
     capable: true,

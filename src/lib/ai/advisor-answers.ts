@@ -1,3 +1,9 @@
+/**
+ * AI アドバイザーの回答生成。
+ * 優先順位: (1) 週間ニュース系 → 外部取得 (2) OpenAI が使えるときは LLM
+ * (3) キーワード・クイックアクションに応じたルールベース (4) 汎用フォールバック。
+ * LLM 不可時はユーザー向けに理由付きの注釈を付ける。
+ */
 import { formatYen } from "@/lib/format";
 import { comparePropertyNames } from "@/lib/property-name-order";
 import type { AdvisorContext } from "@/lib/queries/advisor-context";
@@ -5,10 +11,7 @@ import {
   fetchWeeklyRealEstateNewsPayload,
   type RealEstateNewsItem,
 } from "@/lib/ai/real-estate-news";
-import {
-  generateAdvisorLlmAnswer,
-  isAdvisorLlmConfigured,
-} from "@/lib/ai/advisor-llm";
+import { generateAdvisorLlmAnswer, isAdvisorLlmConfigured } from "@/lib/ai/advisor-llm";
 
 export type AdvisorQuickAction = "monthly-analysis" | "property-profit" | "weekly-news";
 
@@ -28,6 +31,7 @@ type QuestionIntent =
   | "rent"
   | "tax";
 
+/** 質問文のキーワードをスコアリングし、最もマッチした意図を返す（LLM 前のルール用） */
 function classifyQuestion(question: string): QuestionIntent | null {
   const q = normalizeQuestion(question);
   if (!q) return null;
@@ -48,10 +52,7 @@ function classifyQuestion(question: string): QuestionIntent | null {
   const ranksHigh = /(一番|最も|最高|トップ|ベスト|どの物件|哪)/.test(q);
   const ranksLow = /(低い|少ない|悪い|ワースト|最下|赤字).*(物件|収益)/.test(q);
   if (ranksHigh && ranksLow) add("worst-property", 8);
-  else if (
-    ranksHigh &&
-    /(収益|儲|利益|黒字|稼|儲か|おすすめ|成績|パフォーマンス)/.test(q)
-  ) {
+  else if (ranksHigh && /(収益|儲|利益|黒字|稼|儲か|おすすめ|成績|パフォーマンス)/.test(q)) {
     add("top-property", 8);
   } else if (ranksHigh && /物件/.test(q)) {
     add("top-property", 5);
@@ -146,10 +147,7 @@ function answerBalance(ctx: AdvisorContext): string {
       ? ""
       : `前月比は${summary.balanceDeltaPct >= 0 ? "+" : ""}${summary.balanceDeltaPct}%です。`;
 
-  const status =
-    summary.balance >= 0
-      ? "今月は黒字です。"
-      : "今月は支出が収入を上回っています。";
+  const status = summary.balance >= 0 ? "今月は黒字です。" : "今月は支出が収入を上回っています。";
 
   return [
     `今月の収支は${formatYen(summary.balance)}です（収入 ${formatYen(summary.incomeTotal)}、支出 ${formatYen(summary.expenseTotal)}）。`,
@@ -300,6 +298,7 @@ function answerFromIntent(intent: QuestionIntent, ctx: AdvisorContext): string {
   }
 }
 
+/** 意図に当てはまらない質問向け。挨拶・物件・今月など一部だけ簡易応答 */
 function fallbackAnswer(question: string, ctx: AdvisorContext): string {
   const q = normalizeQuestion(question);
   if (/こんにちは|はじめまして|hello|help|使い方/.test(q)) {
@@ -332,10 +331,7 @@ async function answerWeeklyNews(): Promise<AdvisorAnswerResult> {
   };
 }
 
-function resolveQuestionForLlm(
-  question: string,
-  quickAction?: AdvisorQuickAction,
-): string {
+function resolveQuestionForLlm(question: string, quickAction?: AdvisorQuickAction): string {
   const trimmed = question.trim();
   if (quickAction === "monthly-analysis") {
     return (
@@ -352,6 +348,7 @@ function resolveQuestionForLlm(
   return trimmed;
 }
 
+/** 登録済みの収支・物件データだけから文字列を組み立てる（LLM 失敗時の本体） */
 function ruleBasedAnswer(
   question: string,
   ctx: AdvisorContext,
@@ -373,6 +370,7 @@ function ruleBasedAnswer(
   return { answer: fallbackAnswer(question, ctx) };
 }
 
+/** API / UI から呼ばれるエントリ。上記優先順位に従い回答を返す */
 export async function buildAdvisorAnswer(
   question: string,
   ctx: AdvisorContext,
@@ -396,6 +394,7 @@ export async function buildAdvisorAnswer(
   }
 
   const fallback = ruleBasedAnswer(question, ctx, quickAction);
+  // API キー未設定と API エラーでユーザーへの説明文を分ける
   if (!isAdvisorLlmConfigured()) {
     return {
       answer: `${fallback.answer}\n\n※OpenAI連携が未設定のため簡易回答です。.env.local に OPENAI_API_KEY を追加すると、質問内容に沿ったAI回答になります。`,

@@ -5,7 +5,7 @@ import { getCurrentUserId } from "@/lib/auth/session";
 import {
   listLastMonthPaymentAmountsForUser,
   listPaymentCategories,
-  listPropertyNamesForUser,
+  listPropertyOptionsForUser,
 } from "@/lib/queries/lookups";
 import { safeReturnTo } from "@/lib/return-to";
 
@@ -15,9 +15,9 @@ export default async function NewExpensePage({ searchParams }: Props) {
   const query = await searchParams;
   const returnTo = safeReturnTo(query.returnTo, "/expenses");
   const userId = await getCurrentUserId();
-  const [categories, propertyNames, lastMonthPayments] = await Promise.all([
+  const [categories, properties, lastMonthPayments] = await Promise.all([
     listPaymentCategories(),
-    listPropertyNamesForUser(userId),
+    listPropertyOptionsForUser(userId),
     listLastMonthPaymentAmountsForUser(userId),
   ]);
 
@@ -31,7 +31,7 @@ export default async function NewExpensePage({ searchParams }: Props) {
       <PaymentForm
         action={createPayment}
         categories={categories}
-        propertyNames={propertyNames}
+        properties={properties}
         lastMonthPayments={lastMonthPayments}
         cancelHref={returnTo}
         returnTo={returnTo}

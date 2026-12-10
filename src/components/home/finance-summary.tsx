@@ -37,9 +37,7 @@ function SummaryCard({
   className?: string;
 }) {
   return (
-    <div
-      className={`rounded-xl border border-[#dce2da] bg-white p-4 ${className}`}
-    >
+    <div className={`rounded-xl border border-[#dce2da] bg-white p-4 ${className}`}>
       <p className="text-sm font-medium text-[#354a43]">{label}</p>
       <p className="mt-1 text-2xl font-bold lg:text-[28px]">{value}</p>
     </div>

@@ -17,9 +17,7 @@ export function comparePropertyNames(a: string, b: string): number {
   );
 }
 
-export function sortByPropertyName<T extends { name: string }>(
-  items: readonly T[],
-): T[] {
+export function sortByPropertyName<T extends { name: string }>(items: readonly T[]): T[] {
   return [...items].sort((x, y) => comparePropertyNames(x.name, y.name));
 }
 
@@ -27,11 +25,9 @@ export function sortPropertyNames(names: readonly string[]): string[] {
   return [...names].sort(comparePropertyNames);
 }
 
-/** 収入・支出など、物件名文字列を持つレコードの表示順 */
-export function sortRecordsByPropertyName<T extends { propertyName: string }>(
+/** 収入・支出など、property リレーション経由の表示順 */
+export function sortRecordsByProperty<T extends { property: { name: string } }>(
   items: readonly T[],
 ): T[] {
-  return [...items].sort((x, y) =>
-    comparePropertyNames(x.propertyName, y.propertyName),
-  );
+  return [...items].sort((x, y) => comparePropertyNames(x.property.name, y.property.name));
 }

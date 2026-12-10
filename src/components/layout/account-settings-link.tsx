@@ -1,11 +1,7 @@
 import Link from "next/link";
 import { UserRound } from "lucide-react";
 
-export function AccountSettingsLink({
-  className = "",
-}: {
-  className?: string;
-}) {
+export function AccountSettingsLink({ className = "" }: { className?: string }) {
   return (
     <Link
       href="/mypage"

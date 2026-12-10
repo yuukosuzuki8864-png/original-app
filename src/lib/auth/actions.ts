@@ -1,3 +1,8 @@
+/**
+ * 認証まわりの Server Actions。
+ * パスワードは bcrypt のみ（平文保存・バイパスなし）。サインイン成功時は
+ * session 行を作り Cookie にセッション ID を httpOnly でセットする。
+ */
 "use server";
 
 import bcrypt from "bcryptjs";
@@ -25,10 +30,7 @@ export type PasswordResetState = { error?: string; success?: string };
 const PASSWORD_RESET_SENT_MESSAGE =
   "入力いただいたメールアドレス宛に、パスワード再設定の案内を送信しました。メールが届かない場合は、入力したアドレスをご確認ください。";
 
-export async function signIn(
-  _prev: AuthState,
-  formData: FormData,
-): Promise<AuthState> {
+export async function signIn(_prev: AuthState, formData: FormData): Promise<AuthState> {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "").trim();
 
@@ -53,10 +55,7 @@ export async function signIn(
   redirect("/");
 }
 
-export async function signUp(
-  _prev: AuthState,
-  formData: FormData,
-): Promise<AuthState> {
+export async function signUp(_prev: AuthState, formData: FormData): Promise<AuthState> {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "").trim();
   const userName = String(formData.get("userName") ?? "").trim();
@@ -92,19 +91,14 @@ export async function signOut() {
   const sessionId = cookieStore.get(SESSION_COOKIE)?.value;
 
   if (sessionId) {
-    await prisma.session
-      .delete({ where: { id: sessionId } })
-      .catch(() => undefined);
+    await prisma.session.delete({ where: { id: sessionId } }).catch(() => undefined);
   }
 
   cookieStore.delete(SESSION_COOKIE);
   redirect("/signin");
 }
 
-async function verifyPassword(
-  password: string,
-  passwordHash: string,
-): Promise<boolean> {
+async function verifyPassword(password: string, passwordHash: string): Promise<boolean> {
   return bcrypt.compare(password, passwordHash).catch(() => false);
 }
 
@@ -156,6 +150,7 @@ export async function changePassword(
   return { success: "パスワードを変更しました。" };
 }
 
+/** 登録の有無を返さず同じ成功メッセージにする（メールアドレスの存在を漏らさない） */
 export async function requestPasswordReset(
   _prev: PasswordResetRequestState,
   formData: FormData,
@@ -248,6 +243,7 @@ function sessionExpiresAt(): Date {
   return new Date(Date.now() + SESSION_MAX_AGE_SEC * 1000);
 }
 
+/** 1 ユーザー 1 セッションに揃え、新規ログインで古い Cookie を無効化 */
 async function createSessionAndSetCookie(userId: string) {
   await prisma.session.deleteMany({ where: { userId } });
 

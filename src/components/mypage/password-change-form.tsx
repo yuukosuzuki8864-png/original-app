@@ -43,7 +43,9 @@ export function PasswordChangeForm() {
           <p className="rounded-lg bg-[#fff0f0] px-3 py-2 text-sm text-[#c45c5c]">{state.error}</p>
         ) : null}
         {state.success ? (
-          <p className="rounded-lg bg-[#f1f7ee] px-3 py-2 text-sm text-[#426c4c]">{state.success}</p>
+          <p className="rounded-lg bg-[#f1f7ee] px-3 py-2 text-sm text-[#426c4c]">
+            {state.success}
+          </p>
         ) : null}
 
         <button
