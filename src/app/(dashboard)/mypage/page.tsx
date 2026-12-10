@@ -55,10 +55,6 @@ export default async function MyPage() {
           再設定リンクを送信する
         </Link>
       </section>
-      <p className="text-xs text-[#7c8985]">
-        シードユーザーで試す場合: メール <code>owner@example.com</code> / パスワード{" "}
-        <code>demo</code>
-      </p>
     </div>
   );
 }

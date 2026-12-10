@@ -71,7 +71,7 @@ export function ForgotPasswordForm({
             defaultValue={defaultEmail}
             readOnly={Boolean(defaultEmail)}
             className="w-full rounded-xl border border-[#dce2da] px-4 py-3 text-sm outline-none focus:border-[#65966a] read-only:bg-[#f6f8f5] read-only:text-[#7c8985]"
-            placeholder="owner@example.com"
+            placeholder="you@example.com"
           />
         </label>
         {state.error ? (

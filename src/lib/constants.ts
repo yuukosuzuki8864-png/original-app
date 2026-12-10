@@ -1,6 +1,3 @@
-/** デモ・開発用の固定ユーザー ID（seed と一致） */
-export const DEMO_USER_ID = "00000000-0000-4000-8000-000000000001";
-
 export const SESSION_COOKIE = "home_user_id";
 
 /** 収入フォームのカテゴリー（Figma 1-6 / 1-7） */

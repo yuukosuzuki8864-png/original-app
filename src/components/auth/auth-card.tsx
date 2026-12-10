@@ -47,7 +47,7 @@ export function AuthCard({
             required
             autoComplete="email"
             className="w-full rounded-xl border border-[#dce2da] px-4 py-3 text-sm outline-none focus:border-[#65966a]"
-            placeholder="owner@example.com"
+            placeholder="you@example.com"
           />
         </label>
         <div className="space-y-1.5">
