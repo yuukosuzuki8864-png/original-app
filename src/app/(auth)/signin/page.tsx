@@ -1,7 +1,12 @@
 import { AuthCard } from "@/components/auth/auth-card";
 import { signIn } from "@/lib/auth/actions";
+import { getSessionUserId } from "@/lib/auth/session";
+import { redirect } from "next/navigation";
 
-export default function SignInPage() {
+export default async function SignInPage() {
+  if (await getSessionUserId()) {
+    redirect("/");
+  }
   return (
     <AuthCard
       title="ログイン"

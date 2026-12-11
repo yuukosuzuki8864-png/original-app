@@ -9,7 +9,7 @@ import { prisma } from "@/lib/prisma";
 
 export { SESSION_COOKIE };
 
-/** Cookie のセッション ID を DB と照合し、有効なら userId。無効なら Cookie を破棄 */
+/** Cookie のセッション ID を DB と照合し、有効なら userId。無効なら null（Cookie は触らない） */
 export async function getSessionUserId(): Promise<string | null> {
   const cookieStore = await cookies();
   const sessionId = cookieStore.get(SESSION_COOKIE)?.value;
@@ -19,9 +19,7 @@ export async function getSessionUserId(): Promise<string | null> {
     where: { id: sessionId },
   });
 
-  // 期限切れ・不明 ID はサーバー側のゴミを残さないよう削除する
   if (!session || session.expiresAt < new Date()) {
-    cookieStore.delete(SESSION_COOKIE);
     if (session) {
       await prisma.session.delete({ where: { id: sessionId } }).catch(() => undefined);
     }

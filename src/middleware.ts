@@ -30,10 +30,8 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  // ログイン済みでサインイン/新規登録 → 二重ログイン防止
-  if (session && isGuestAuth) {
-    return NextResponse.redirect(new URL("/", request.url));
-  }
+  // サインイン/新規登録の「本当にログイン済みか」は guest ページ側で DB 照合する
+  // （Cookie だけだと無効セッション ID 残存時に /signin へ戻れなくなる）
 
   return NextResponse.next();
 }

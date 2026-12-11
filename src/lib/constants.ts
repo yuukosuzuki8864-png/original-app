@@ -1,4 +1,5 @@
-export const SESSION_COOKIE = "home_user_id";
+/** Cookie に格納する session テーブルの ID（ユーザー ID ではない） */
+export const SESSION_COOKIE = "session_id";
 
 /** 収入フォームのカテゴリー（Figma 1-6 / 1-7） */
 export const INCOME_CATEGORY_NAMES = ["家賃", "共益費", "礼金", "更新料", "その他"] as const;

@@ -1,7 +1,12 @@
 import { AuthCard } from "@/components/auth/auth-card";
 import { signUp } from "@/lib/auth/actions";
+import { getSessionUserId } from "@/lib/auth/session";
+import { redirect } from "next/navigation";
 
-export default function SignUpPage() {
+export default async function SignUpPage() {
+  if (await getSessionUserId()) {
+    redirect("/");
+  }
   return (
     <AuthCard
       title="新規登録"
