@@ -1,3 +1,8 @@
+/**
+ * 物件マスタの Server Actions（作成・更新・削除）。
+ * 収入・支出と異なり propertyId の外部チェックは不要（レコード自体がユーザーの物件）。
+ * 削除時は収入・支出一覧も revalidate する（物件名・フィルター表示が変わるため）。
+ */
 "use server";
 
 import { revalidatePath } from "next/cache";
@@ -53,6 +58,7 @@ export async function updateProperty(
   const existing = await prisma.property.findFirst({
     where: { id, userId },
   });
+  // 他ユーザーの物件 ID を update できないよう、所有確認してから書き換え
   if (!existing) {
     return { error: "物件が見つかりません。" };
   }
@@ -70,6 +76,7 @@ export async function updateProperty(
 export async function deleteProperty(id: bigint, returnTo?: string) {
   const userId = await getCurrentUserId();
   const deleted = await prisma.property.deleteMany({ where: { id, userId } });
+  // 既に消えている場合は revalidate 不要（二重削除・不正 ID を同じ UX で終了）
   if (deleted.count === 0) {
     redirect(safeReturnTo(returnTo, PROPERTIES_LIST));
   }

@@ -1,3 +1,8 @@
+/**
+ * 支出（支払）記録の Server Actions（作成・更新・削除）。
+ * 収入 actions と同じパターン: FormData 解析 → バリデーション → 物件の所有確認 →
+ * Prisma 書き込み。成功時は支出一覧とホームを revalidate して redirect する。
+ */
 "use server";
 
 import { revalidatePath } from "next/cache";
@@ -12,6 +17,7 @@ const EXPENSES_LIST = "/expenses";
 
 export type ActionState = { error?: string };
 
+/** 空・不正な文字列は null。バリデーションで「未選択」と区別する */
 function parsePropertyIdFromForm(formData: FormData): bigint | null {
   const raw = String(formData.get("propertyId") ?? "").trim();
   if (!raw) {
@@ -31,6 +37,7 @@ function parsePaymentForm(formData: FormData) {
     amount: parseAmountInput(formData.get("amount")),
     propertyId: parsePropertyIdFromForm(formData),
     targetMonth: parseYearMonthInput(String(formData.get("targetMonth"))),
+    // 未入力は invalid Date にし、validatePaymentForm で「出金日必須」として扱う
     paidAt: paidAtRaw ? parseDateInput(paidAtRaw) : new Date(NaN),
     payee: String(formData.get("payee") ?? "").trim() || null,
     memo: String(formData.get("memo") ?? "").trim() || null,
@@ -93,6 +100,7 @@ export async function updatePayment(
   const userId = await getCurrentUserId();
   const data = parsePaymentForm(formData);
 
+  // 他人のレコード更新を防ぐため、更新前に userId 付きで存在確認
   const existing = await prisma.payment.findFirst({ where: { id, userId } });
   if (!existing) {
     return { error: "支出記録が見つかりません。" };
@@ -126,6 +134,7 @@ export async function updatePayment(
   redirect(returnToFromForm(formData, EXPENSES_LIST));
 }
 
+/** 削除は deleteMany（id + userId）で、存在しなくてもエラーにしない */
 export async function deletePayment(id: bigint, returnTo?: string) {
   const userId = await getCurrentUserId();
   await prisma.payment.deleteMany({ where: { id, userId } });

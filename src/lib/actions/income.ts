@@ -1,3 +1,9 @@
+/**
+ * 収入記録の Server Actions（作成・更新・削除）。
+ * フォームは FormData で受け、失敗時は ActionState の error を返す。成功時は
+ * 一覧・ダッシュボードを revalidate してから returnTo 付きで一覧へ redirect する。
+ * 物件 ID は assertUserPropertyId で「ログインユーザーの物件か」を必ず確認する。
+ */
 "use server";
 
 import { revalidatePath } from "next/cache";
@@ -12,6 +18,7 @@ const INCOME_LIST = "/income";
 
 export type ActionState = { error?: string };
 
+/** 空・不正な文字列は null。バリデーションで「未選択」と区別する */
 function parsePropertyIdFromForm(formData: FormData): bigint | null {
   const raw = String(formData.get("propertyId") ?? "").trim();
   if (!raw) {
@@ -31,6 +38,7 @@ function parseIncomeForm(formData: FormData) {
     amount: parseAmountInput(formData.get("amount")),
     propertyId: parsePropertyIdFromForm(formData),
     targetMonth: parseYearMonthInput(String(formData.get("targetMonth"))),
+    // 未入力は invalid Date にし、validateIncomeForm で「入金日必須」として扱う
     receivedAt: receivedAtRaw ? parseDateInput(receivedAtRaw) : new Date(NaN),
     memo: String(formData.get("memo") ?? "").trim() || null,
   };
@@ -91,6 +99,7 @@ export async function updateIncome(
   const userId = await getCurrentUserId();
   const data = parseIncomeForm(formData);
 
+  // 他人のレコード更新を防ぐため、更新前に userId 付きで存在確認
   const existing = await prisma.income.findFirst({ where: { id, userId } });
   if (!existing) {
     return { error: "収入記録が見つかりません。" };
@@ -123,6 +132,7 @@ export async function updateIncome(
   redirect(returnToFromForm(formData, INCOME_LIST));
 }
 
+/** 削除は deleteMany（id + userId）で、存在しなくてもエラーにしない */
 export async function deleteIncome(id: bigint, returnTo?: string) {
   const userId = await getCurrentUserId();
   await prisma.income.deleteMany({ where: { id, userId } });
