@@ -1,8 +1,5 @@
 # 物件管理アプリ HOME — 初学者向けガイド
 
-このドキュメントでは、**何のためのアプリか**・**フォルダ構成**・**データベース**・**画面の動き**を、図と表を使って説明します。
-
----
 
 ## 1. アプリの目的
 
@@ -11,7 +8,7 @@
 | アプリ名     | HOME（物件管理アプリ）                                                                                                                              |
 | 主なユーザー | 賃貸物件を所有するオーナー                                                                                                                          |
 | できること   | ログイン／新規登録、物件・収入・支出の登録・編集・削除、月次収支の把握、OpenAI 連携の AI アドバイザー（キー未設定時はルールベースにフォールバック） |
-| デザイン元   | [Figma「物件管理アプリ」](https://www.figma.com/design/O0mixcM4plkYZJ21Ca47ab/)                                                                     |
+| デザイン元   | [Figma「物件管理アプリ」]                                                                   |
 | DB設計元     | ER図（`docs/assets/er-diagram.png`）                                                                                                                |
 
 ### 画面構成（ナビゲーション）
@@ -53,26 +50,6 @@ flowchart LR
 | PWA            | Serwist（`@serwist/next`）          | オフラインキャッシュ（本番） |
 | アイコン       | lucide-react                        | ナビゲーションアイコン       |
 
-### データの流れ（ホーム画面）
-
-```mermaid
-sequenceDiagram
-  participant Browser as ブラウザ
-  participant Page as page.tsx
-  participant Query as dashboard.ts
-  participant Prisma as Prisma
-  participant DB as Supabase PG
-
-  Browser->>Page: GET /
-  Page->>Query: getDashboardData()
-  Query->>Prisma: property / income / payment を取得
-  Prisma->>DB: SQL
-  DB-->>Prisma: 行データ
-  Prisma-->>Query: 集計結果
-  Query-->>Page: summary + properties
-  Page-->>Browser: HTML
-```
-
 ---
 
 ## 3. フォルダ構成
@@ -97,29 +74,6 @@ original-app/
 ├── prisma7.config.ts      … Prisma CLI 用接続設定
 └── .env                   … 秘密情報（Gitに含めない）
 ```
-
-### コンポーネントの対応（Figma → コード）
-
-| Figmaブロック        | コンポーネント                         |
-| -------------------- | -------------------------------------- |
-| 左メニュー           | `components/layout/sidebar.tsx`        |
-| 下部タブ（モバイル） | `components/layout/mobile-nav.tsx`     |
-| ページヘッダー       | `components/layout/page-header.tsx`    |
-| ウェルカムカード     | `components/home/welcome-section.tsx`  |
-| 収支サマリー3枚      | `components/home/finance-summary.tsx`  |
-| AIアドバイザー       | `components/home/ai-advisor.tsx`       |
-| 物件情報             | `components/home/property-preview.tsx` |
-
-### デザイントークン（主要色）
-
-| 用途             | 色コード  | Tailwind例         |
-| ---------------- | --------- | ------------------ |
-| ページ背景       | `#fcfdf9` | `bg-[#fcfdf9]`     |
-| サイドバー       | `#eaf5e6` | `bg-[#eaf5e6]`     |
-| プライマリボタン | `#65966a` | `bg-[#65966a]`     |
-| 本文             | `#354a43` | `text-[#354a43]`   |
-| 補足文           | `#7c8985` | `text-[#7c8985]`   |
-| 枠線             | `#dce2da` | `border-[#dce2da]` |
 
 ---
 
@@ -277,3 +231,67 @@ flowchart TD
 4. Figma と並べて色・余白を `tailwind` クラスで比較する
 
 質問や改善案があれば、Issue やチーム内で共有してください。
+
+
+| 項目             | 内容                                                                    |
+| ---------------- | ----------------------------------------------------------------------- |
+| **対象ユーザー** | 賃貸物件を複数持つ個人オーナー                                          |
+| **課題**         | 物件・収入・支出がバラバラで、月次の収支把握に手間がかかる              |
+| **目的**         | 物件情報と入出金を一か所で管理し、月次収支をすぐ確認できるようにする    |
+| **独自要素**     | Figma準拠UIに加え、自前認証・Prisma CRUD、OpenAI 連携の AI アドバイザー |
+
+
+### AI駆動開発（Cursor / Claude Code）
+
+| 種別                       | 場所                             | 内容                                      |
+| -------------------------- | -------------------------------- | ----------------------------------------- |
+| **Cursor rules**           | `.cursor/rules/original-app.mdc` | スタック・Prisma のみ DB・認証の前提      |
+| **MCP**                    | `.cursor/mcp.json`               | Figma / Supabase（read-only）/ **GitHub** |
+| **Claude Code スラッシュ** | `.claude/commands/*.md`          | レビュー用カスタムコマンド（3本）         |
+
+### 認証・アカウント
+
+| 機能                                              | パス          　　　                    |
+| ------------------------------------------------- | --------------------------------------- |
+| ログイン                                          | `/signin`                               |
+| 新規登録                                          | `/signup`                               |
+| ログアウト・プロフィール・パスワード変更          | `/mypage`                               |
+| パスワード再設定（リクエスト / トークンで再設定） | `/forgot-password` ・ `/reset-password` |
+
+未ログインではダッシュボード配下に入れず、データ操作はログイン中ユーザーの `userId` で分離します。
+
+### 物件・収入・支出（CRUD）
+
+| 対象 | 一覧          | 新規登録          | 編集                    | 削除                   |
+| ---- | ------------- | ----------------- | ----------------------- | ---------------------- |
+| 物件 | `/properties` | `/properties/new` | `/properties/[id]/edit` | 編集画面から           |
+| 収入 | `/income`     | 一覧から追加      | `/income/[id]/edit`     | 一覧または編集画面から |
+| 支出 | `/expenses`   | 一覧から追加      | `/expenses/[id]/edit`   | 一覧または編集画面から |
+
+### ホーム・その他 UI
+
+- ホーム（`/`）: Figma 準拠の月次収支サマリー・物件プレビュー・AI アドバイザー
+- レスポンシブ: PC は左サイドバー、スマホは上部ヘッダー + 下部タブ
+- PWA: 本番ビルド時に Service Worker（Serwist）を生成
+
+### AI アドバイザー（ホーム・ベータ）
+
+| 項目               | 内容                                                                                                                                      |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| **要件との対応**   | 要件定義の **OpenAI 連携**。`OPENAI_API_KEY` 設定時は Vercel AI SDK 経由で LLM が回答（登録済みの収支・物件データをコンテキストに含める） |
+| **補助**           | 週間不動産ニュースなど一部質問は専用ロジック（外部取得）                                                                                  |
+| **フォールバック** | キー未設定・API 失敗時のみ、登録データに基づくルールベースの簡易回答（画面上に理由を注記）                                                |
+
+
+## 参照リンク
+
+- Supabase REST: `https://uhzziedpkamfakqatuuk.supabase.co/rest/v1/`
+- ER図: `docs/assets/er-diagram.png`（編集用ソース: `docs/assets/er-diagram.dio`）
+
+## AI 駆動開発（Cursor / Claude Code）
+
+| 種別 | 場所 | 内容 |
+| --- | --- | --- |
+| **Cursor rules** | `.cursor/rules/original-app.mdc` | スタック・Prisma のみ DB・認証の前提 |
+| **MCP** | `.cursor/mcp.json` | Figma / Supabase（read-only）/ GitHub |
+| **Claude Code スラッシュ** | `.claude/commands/*.md` | レビュー用カスタムコマンド（3 本） |
