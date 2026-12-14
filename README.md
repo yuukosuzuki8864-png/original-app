@@ -27,7 +27,7 @@
 | AI アドバイザー | 登録データをもとに収支分析などを質問（OpenAI 連携。キー未設定時はルールベース） |
 | PWA 対応 | 本番ビルドで Service Worker（Serwist）を生成し、ホーム画面への追加に対応 |
 
-画面・パスの一覧や DB の詳細は [docs/BEGINNER_GUIDE.md](docs/BEGINNER_GUIDE.md) を参照してください。
+画面構成・認証設計・技術選定の詳細は [docs/SPECIFICATION.md](docs/SPECIFICATION.md) を参照してください。
 
 ## 使用技術
 
