@@ -16,6 +16,7 @@ function safeEqualSecret(a: string, b: string): boolean {
   return timingSafeEqual(bufA, bufB);
 }
 
+//クローン用の認証
 function isAuthorizedCron(request: Request): boolean {
   const secret = process.env.CRON_SECRET;
   if (!secret) return false;
@@ -25,6 +26,7 @@ function isAuthorizedCron(request: Request): boolean {
   return safeEqualSecret(token, secret);
 }
 
+//クローン用のデータリセット
 export async function GET(request: Request) {
   if (!isAuthorizedCron(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

@@ -10,6 +10,7 @@ import { listProperties } from "@/lib/queries/properties";
 
 export async function getDashboardData() {
   // 日付ベースの表示のため動的レンダリングを明示（Next 16）
+  //ページを開いた瞬間の日付で計算するため、connection()を呼び出す
   await connection();
   const userId = await getCurrentUserId();
   const now = new Date();
@@ -50,7 +51,8 @@ export async function getDashboardData() {
         },
       }),
     ]);
-
+ 
+  // 物件はプレビュー用に最大 4 件
   const properties = allProperties.slice(0, 4);
 
   // 今月: 対象月レコードの金額合計（カテゴリ別ではなく総額）
@@ -61,7 +63,8 @@ export async function getDashboardData() {
   const prevIncome = prevIncomes.reduce((s, i) => s + i.amount, 0);
   const prevExpense = prevPayments.reduce((s, p) => s + p.amount, 0);
   const prevBalance = prevIncome - prevExpense;
-  // 前月収支が 0 のときは除算できないため UI では「—」表示（null）
+
+  // 前月収支が 0 のときは除算できないため、null を返し前月データなしと表示
   const balanceDeltaPct =
     prevBalance === 0
       ? null
