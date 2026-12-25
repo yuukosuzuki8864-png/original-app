@@ -33,6 +33,7 @@ function getModel() {
 /**
  * 登録済み収支コンテキスト + ユーザー質問で 1 回答を生成する。
  * 失敗・空文字は null（UI 側でルール回答やエラー文言へ切り替え）。
+ * 成功した場合は回答を返す。
  */
 export async function generateAdvisorLlmAnswer(
   question: string,
@@ -47,6 +48,7 @@ export async function generateAdvisorLlmAnswer(
     "【ユーザーの質問】",
     question.trim(),
   ].join("\n");
+
 
   try {
     const { text } = await generateText({

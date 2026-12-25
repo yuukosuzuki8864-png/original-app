@@ -31,7 +31,7 @@ type QuestionIntent =
   | "rent"
   | "tax";
 
-/** 質問文のキーワードをスコアリングし、最もマッチした意図を返す（LLM 前のルール用） */
+//質問文のキーワードをスコアリングし、最もマッチした意図を返す（LLM 前のルール用）
 function classifyQuestion(question: string): QuestionIntent | null {
   const q = normalizeQuestion(question);
   if (!q) return null;
@@ -95,6 +95,7 @@ function classifyQuestion(question: string): QuestionIntent | null {
   return best;
 }
 
+//物件の収益性を比較するためのデータを取得
 function propertyRows(ctx: AdvisorContext) {
   const { properties, propertyMonthTotals } = ctx;
   return properties.map((p) => {
@@ -112,6 +113,7 @@ function propertyRows(ctx: AdvisorContext) {
   });
 }
 
+//月次収支分析の回答
 function answerMonthlyAnalysis(ctx: AdvisorContext): string {
   const { summary } = ctx;
   const delta =
@@ -140,6 +142,7 @@ function answerMonthlyAnalysis(ctx: AdvisorContext): string {
   ].join("\n");
 }
 
+//収支の回答
 function answerBalance(ctx: AdvisorContext): string {
   const { summary } = ctx;
   const delta =
@@ -158,6 +161,7 @@ function answerBalance(ctx: AdvisorContext): string {
     .join("\n");
 }
 
+//収入の回答
 function answerIncome(ctx: AdvisorContext): string {
   const { summary } = ctx;
   const props = propertyRows(ctx).filter((r) => r.income > 0);
@@ -171,6 +175,7 @@ function answerIncome(ctx: AdvisorContext): string {
   ].join("\n");
 }
 
+//支出の回答
 function answerExpense(ctx: AdvisorContext): string {
   return `今月の支出合計は${formatYen(ctx.summary.expenseTotal)}です。カテゴリ別の内訳は「支出」ページで確認できます。収入${formatYen(ctx.summary.incomeTotal)}に対する支出比率は${
     ctx.summary.incomeTotal > 0
@@ -179,6 +184,7 @@ function answerExpense(ctx: AdvisorContext): string {
   }です。`;
 }
 
+//物件の収益性を比較する
 function answerPropertyComparison(ctx: AdvisorContext): string {
   const { properties } = ctx;
 
@@ -212,6 +218,7 @@ function answerPropertyComparison(ctx: AdvisorContext): string {
     .join("\n");
 }
 
+//最良収益の物件を回答する
 function answerTopProperty(ctx: AdvisorContext): string {
   const { properties } = ctx;
   if (properties.length === 0) {
@@ -233,6 +240,7 @@ function answerTopProperty(ctx: AdvisorContext): string {
   return `今月いちばん収益（収支）が高い物件は「${top.name}」です。収支は${formatYen(top.balance)}（収入 ${formatYen(top.income)}、支出 ${formatYen(top.expense)}、想定家賃 ${formatYen(top.monthlyRent)}/月）です。`;
 }
 
+//最悪収益の物件を回答する
 function answerWorstProperty(ctx: AdvisorContext): string {
   const { properties } = ctx;
   if (properties.length === 0) {
@@ -248,6 +256,7 @@ function answerWorstProperty(ctx: AdvisorContext): string {
   return `今月いちばん収支が厳しい物件は「${worst.name}」です。収支は${formatYen(worst.balance)}（収入 ${formatYen(worst.income)}、支出 ${formatYen(worst.expense)}）。支出の内容を確認すると改善のヒントになることがあります。`;
 }
 
+//想定家賃の回答
 function answerRent(ctx: AdvisorContext): string {
   const { properties } = ctx;
   if (properties.length === 0) {
@@ -267,10 +276,12 @@ function answerRent(ctx: AdvisorContext): string {
   ].join("\n");
 }
 
+//確定申告向けの年間集計の回答
 function answerTax(): string {
   return "確定申告向けの年間集計は、収入・支出を月ごとに記録し続けることが第一歩です。現時点では「今月の収支を分析する」で月次の健全性を確認し、年末にレポート出力機能の追加を検討できます。";
 }
 
+//意図に応じた回答を返す
 function answerFromIntent(intent: QuestionIntent, ctx: AdvisorContext): string {
   switch (intent) {
     case "news":
@@ -298,7 +309,7 @@ function answerFromIntent(intent: QuestionIntent, ctx: AdvisorContext): string {
   }
 }
 
-/** 意図に当てはまらない質問向け。挨拶・物件・今月など一部だけ簡易応答 */
+//意図に当てはまらない質問向け。挨拶・物件・今月など一部だけ簡易応答を返す
 function fallbackAnswer(question: string, ctx: AdvisorContext): string {
   const q = normalizeQuestion(question);
   if (/こんにちは|はじめまして|hello|help|使い方/.test(q)) {
@@ -315,22 +326,26 @@ function fallbackAnswer(question: string, ctx: AdvisorContext): string {
   return `「${question.trim()}」について、登録データから直接お答えできる範囲を超えている可能性があります。収支・収入・支出・物件の収益比較・不動産ニュースなど、キーワードを入れてもう一度質問してみてください。`;
 }
 
+//AIアドバイザーの回答結果を返す
 export type AdvisorAnswerResult = {
   answer: string;
   newsItems?: RealEstateNewsItem[];
 };
 
+//週間ニュース系を回答する
 async function answerWeeklyNews(): Promise<AdvisorAnswerResult> {
   const payload = await fetchWeeklyRealEstateNewsPayload();
   if (payload.items.length === 0) {
     return { answer: payload.intro };
   }
+  //ニュースを取得したら、payloadに含まれるニュースをnewsItemsに追加して返す
   return {
     answer: payload.intro,
     newsItems: payload.items,
   };
 }
 
+//AIアドバイザーの質問内容をLLMに渡す
 function resolveQuestionForLlm(question: string, quickAction?: AdvisorQuickAction): string {
   const trimmed = question.trim();
   if (quickAction === "monthly-analysis") {
@@ -348,8 +363,8 @@ function resolveQuestionForLlm(question: string, quickAction?: AdvisorQuickActio
   return trimmed;
 }
 
-/** 登録済みの収支・物件データだけから文字列を組み立てる（LLM 失敗時の本体） */
-function ruleBasedAnswer(
+//登録済みの収支・物件データだけから文字列を組み立てる（LLM 失敗時の本体）
+function ruleBasedAnswer( 
   question: string,
   ctx: AdvisorContext,
   quickAction?: AdvisorQuickAction,
@@ -370,7 +385,9 @@ function ruleBasedAnswer(
   return { answer: fallbackAnswer(question, ctx) };
 }
 
-/** API / UI から呼ばれるエントリ。上記優先順位に従い回答を返す */
+//API / UI から呼ばれるエントリ。上記優先順位に従い回答を返す
+//AI アドバイザーの回答づくりの司令塔
+//「ニュースか、AI か、簡易回答か」を決めて、画面に返す { answer, newsItems? } を作成して返す
 export async function buildAdvisorAnswer(
   question: string,
   ctx: AdvisorContext,
@@ -387,13 +404,17 @@ export async function buildAdvisorAnswer(
     }
   }
 
+  //質問内容をLLMに渡す
   const prompt = resolveQuestionForLlm(question, quickAction);
+  //LLMに質問内容を渡して回答を生成
   const llmAnswer = await generateAdvisorLlmAnswer(prompt, ctx);
+  //回答があればそれを返す。なければルールベースで回答を生成
   if (llmAnswer) {
     return { answer: llmAnswer };
   }
 
   const fallback = ruleBasedAnswer(question, ctx, quickAction);
+
   // API キー未設定と API エラーでユーザーへの説明文を分ける
   if (!isAdvisorLlmConfigured()) {
     return {
