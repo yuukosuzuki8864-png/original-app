@@ -128,6 +128,24 @@ sequenceDiagram
 | 補助 | 週間不動産ニュースなど一部質問は専用ロジック（外部取得） |
 | フォールバック | キー未設定・API 失敗時は、登録データに基づくルールベース回答（画面上に理由を注記） |
 
+GET /api/properties/{id}/monthly-summary?year=2026
+
+200 OK
+{
+  "propertyId": "28",
+  "propertyName": "ハイツ１",
+  "year": 2026,
+  "months": [
+    { "month": "2026-01", "income": 70000, "expense": 60000, "balance": 10000 },
+    …（12か月分。データのない月も 0 で返す）
+  ],
+  "total": { "income": 840000, "expense": 720000, "balance": 120000 }
+}
+
+401 ログインしていない
+404 物件が存在しない、または他のユーザーの物件
+400 year が数値でない、または範囲外
+
 ---
 
 ## 6. リポジトリ構成
