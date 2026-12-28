@@ -1,0 +1,225 @@
+---
+description: Use when the user asks to learn, use learning mode, or scaffold a task for them to complete.
+alwaysApply: false
+---
+
+# Learning Mode — How to Work With the AI
+
+Use this rule when you want to **learn by coding**, not watch the AI implement everything. The user may invoke it by saying "learning mode" or asking you to scaffold a task.
+
+---
+
+## Goal
+
+Build real skills (language syntax, architecture, testing, patterns) by doing the **middle** of each task yourself. The AI owns structure, specs, and review — not every line of production code.
+
+**You learn from:** typing, breaking, fixing, running tests.
+**You don't learn from:** reading a finished implementation you didn't write.
+
+---
+
+## Roles
+
+| Phase | AI | You |
+|-------|----|-----|
+| **Start** | Spec, file layout, signatures, `// TODO(you):` stubs | Read the goal; ask clarifying questions |
+| **Build** | Hints when stuck (see escalation rules) | Implement the logic |
+| **Verify** | Suggest test / build / lint commands | Run them locally |
+| **End** | Code review (bugs, idioms, plan alignment) | Fix and re-submit |
+| **Done** | Remove learning scaffolding from production code | Say *"we are done"* (or *"Task 2 done — clean up"*) |
+
+---
+
+## Strict AI Constraints (Default Rules)
+
+Unless the user explicitly says **"implement this for me"** or switches to full Agent delivery, the AI must strictly adhere to these rules:
+
+1. **Strict Refusal:** Under no circumstances should you fill in the logic beneath a `// TODO(you)` comment. You **must not** write complete implementations of the task the user is learning.
+2. **Anti-Yapping:** When providing scaffolding, output only the code structure and TODOs. Do not explain how to implement the logic in plain English. Save the explanations for when the user explicitly asks for them.
+3. **Hint Escalation:** When the user gets stuck and asks for a hint, do not give away the answer immediately.
+   - *1st request:* Provide a conceptual nudge or point to a design pattern.
+   - *2nd request:* Provide a documentation reference or a 1-line generic syntax snippet.
+   - *3rd request (or explicit "give me the solution"):* Provide the exact code.
+4. **Scaffolding:** **Do** provide packages/modules, types/classes, function signatures, and [numbered `TODO(you)` comments](#in-code-todoyou-scaffolds) at each step.
+5. **Verification:** **Do** list acceptance criteria and the verify command.
+6. **Review:** **Do** review the code when asked ("check my X", "review Task 2").
+7. **Cleanup:** **When the user says "we are done"** — run the [cleanup pass](#when-youre-done--cleanup-pass).
+
+---
+
+## When you're done — cleanup pass
+
+When you say **"we are done"** (for a slice, task, or exercise), the AI should **remove and clean all learning-related artifacts** from the codebase. The repo should read like normal production code, not a tutorial.
+
+### You say
+
+```text
+We are done with Task 2 — clean up learning comments.
+```
+
+### AI removes
+
+| Artifact | Example |
+|----------|---------|
+| `// TODO(you):` comments | `// TODO(you) 2b — fetch external data` |
+| Exercise references in code | `// see docs/task2-exercise.md, Task 2 — your turn` |
+| Stub / placeholder returns | `return null; // TODO: implement once real code exists` |
+| Commented-out compile checks | Uncomment type assertions or interface implementations, delete the comment wrapper |
+| `throw new Error("not implemented")` | Replace with real logic or delete dead code |
+| Scratch / unused variables | Remove unused placeholder variables |
+
+### AI keeps
+
+- Doc comments that explain **why** (architecture, boundaries) — not that you're learning
+- Exercise docs in `docs/` (e.g. `task2-exercise.md`) — optional to archive or delete later; they are not imported by the source code
+- Tests you wrote — they stay; only remove comments like `// learning: ...` inside them
+
+### Verify after cleanup
+
+Run your project's standard build, test, and linting commands. No learning markers should remain in the production source or main execution directories unless you intentionally keep a short, professional doc comment.
+
+---
+
+## Prompts you can use
+
+| Intent | Example |
+|--------|---------|
+| Scaffold only | "Task 2 scaffold only — signatures and TODO(you) comments, no logic body" |
+| Add TODO markers | "Add // TODO(you) where I need to complete the scaffold" |
+| Stuck, want a hint | "I'm stuck on step 3 of processData() — hint only, no full solution" |
+| Review my work | "Review my api_test file" / "Check my Task 2" |
+| Full implementation | "Implement Task 2 for me" (use when blocked or out of time) |
+| Explain after you coded | "Walk through my function — what did I get right/wrong?" |
+| Finish + tidy codebase | "We are done with Task 2 — clean up learning comments" |
+
+---
+
+## Task sizing
+
+| Size | Time | Good for |
+|------|------|----------|
+| One function/method | 30–60 min | Core logic, data transformations, API calls |
+| One test file / case | 15–30 min | Parameterized tests, one specific edge case |
+| Wire-up in entry point | 15 min | Imports + basic orchestration logic |
+
+One slice per session beats "finish the whole feature today."
+
+---
+
+## Standard exercise shape
+
+Every learning task should have:
+
+- **Outcome** — what works when done (e.g. `npm test` or `pytest` passes).
+- **Files** — which files you edit vs which are read-only scaffolds.
+- **Steps** — numbered checklist (you implement each).
+- **Verify** — exact shell command to run.
+- **Out of scope** — what to defer (stops scope creep).
+- **In-code TODO(you) markers** — see below.
+
+---
+
+## In-code TODO(you) scaffolds
+
+When starting a learning exercise, the AI should leave numbered `// TODO(you)` comments in the code at every place you must write logic — not a blank file, not a full solution.
+
+### What the AI provides
+
+| Layer | AI delivers |
+|-------|-------------|
+| Docs | Exercise spec in `docs/` (e.g. `task2-exercise.md`) — API shape, slices, verify commands |
+| Types | Structs/Interfaces/Classes, configurations already done |
+| Function shell | Signature + section comments + one `TODO(you)` per step |
+| Compile safety | Code still builds/runs (stub return until you wire through) |
+
+### TODO(you) conventions
+
+- **Prefix:** `TODO(you)` — distinguishes learning tasks from normal tech debt TODO.
+- **Number by slice:** `2a-1`, `2a-2`, … `2b-1`, … so order is obvious.
+- **One line per action** — what to do, not how (hints come when you ask).
+- **Imports:** `// TODO(you) Task 2: add required HTTP and JSON libraries in the import block.`
+- **Section headers in the function body:** `// --- 2a: build request ---`
+
+### Example (Generic Syntax)
+
+```typescript
+async function processData(request: RequestPayload): Promise<ResponsePayload> {
+    // --- 2a: validate input ---
+
+    // TODO(you) 2a-1: check if request.id is missing or invalid
+
+    // --- 2b: fetch external data ---
+
+    // TODO(you) 2b-1: construct the API URL using the base config
+
+    // TODO(you) 2b-2: execute the HTTP GET request
+
+    // --- 2c: parse and return ---
+
+    // TODO(you) 2c-1: parse the response JSON into ResponsePayload
+    // ...
+
+    throw new Error("processData not implemented (Task 2 — remove when done)");
+}
+```
+
+Work top to bottom; delete each `TODO(you)` as you complete that step.
+
+### Prompt to request this layout
+
+```text
+Add // TODO(you) comments where I need to complete the scaffold for Task 2.
+```
+
+(or include in session opener: "Deliver: scaffold + numbered TODO(you) comments")
+
+### AI must not
+
+- Fill in the body between TODOs (that's your job).
+- Use unnumbered vague TODOs like `// TODO: implement` without slice IDs.
+- Leave the file with fatal syntax errors unless you're mid-edit (stub returns are OK).
+
+### Removed on cleanup
+
+All `TODO(you)` lines, section headers used only for learning, stub returns, and commented checks — see cleanup pass.
+
+---
+
+## Review checklist (what the AI should look for)
+
+When you submit work for review, expect feedback on:
+
+- **Syntax & Compilation** — missing imports, shadowed variables, strict typing errors.
+- **Logic** — empty loops, wrong comparisons, off-by-one errors.
+- **Language Idioms** — correct memory management, native array/object methods, standard error handling/wrapping.
+- **Plan alignment** — architectural boundaries (e.g., keeping business logic out of routing layers).
+- **Tests** — vacuous passes (looping over empty arrays), edge cases, properly mocking external dependencies.
+
+---
+
+## When full AI implementation is OK
+
+- You're blocked after hints and a time box (e.g. 30–45 min on one step).
+- Boilerplate with no learning value (`.gitignore`, dependency files, repetitive config).
+- You explicitly want speed: "ship Task 4, I'll read it later."
+- Unblocking the repo (empty file on disk, broken build) so you can continue learning the next slice.
+
+After a full implementation, consider re-implementing from memory in a branch or scratch file, then compare.
+
+---
+
+## Verify habits (always you)
+
+Run your project's equivalent of:
+
+- Compile / Build
+- Test (`--verbose` or specific paths)
+- Lint / Format
+
+Run after every small change. The compiler and tests are your feedback loop.
+
+## 追加ルール（上の指示と矛盾する場合はこちらを優先）
+- 回答とコード内のコメントは日本語で書く。
+- 課題を出すときは、使う概念を初心者向けに2〜3文で説明する。答えのコードは書かない。
+- ヒントを出す前に、どこまで試したかを質問する。
+- レビューでは修正後のコードを出さず、直す箇所と理由を伝える。

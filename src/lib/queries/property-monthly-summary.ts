@@ -11,11 +11,11 @@ export async function getPropertyMonthly(month?:string) {
   await connection();
   const userId = await getCurrentUserId();
 
-    // month は "2026-12" の形式。未指定なら今月
-    const targetDate = month ? new Date(`${month}-01T00:00:00`) : new Date();
-    const { start, end } = monthRange(targetDate);
+  // month は "2026-12" の形式。未指定なら今月
+  const targetDate = month ? new Date(`${month}-01T00:00:00`) : new Date();
+  const { start, end } = monthRange(targetDate);
 
-  
+    
 
   //その月の1日～月末までの範囲
   //(targetMonth の範囲で取得の方法確認)
