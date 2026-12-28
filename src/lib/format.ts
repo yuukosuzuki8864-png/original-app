@@ -22,6 +22,7 @@ export function formatYearMonth(date: Date): string {
   return `${date.getUTCFullYear()}年${date.getUTCMonth() + 1}月`;
 }
 
+//1か月の集計データの範囲（1日～月末）
 export function monthRange(base = new Date()) {
   const y = base.getFullYear();
   const m = base.getMonth();

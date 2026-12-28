@@ -4,7 +4,7 @@ import { PropertyPreview } from "@/components/home/property-preview";
 import { WelcomeSection } from "@/components/home/welcome-section";
 import { PageHeader } from "@/components/layout/page-header";
 import { getDashboardData } from "@/lib/queries/dashboard";
-import { getPropertyMonthly } from "@/lib/queries/property-monthly-summary";
+
 
 export default async function HomePage() {
   const data = await getDashboardData();
