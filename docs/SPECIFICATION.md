@@ -120,6 +120,7 @@ sequenceDiagram
 | `POST` | `/api/ai/advisor` | AI アドバイザー（OpenAI またはルールベース） | ログイン必須 |
 | `GET` | `/api/cron/reset-demo` | デモユーザーの物件・収支データを日次リセット（Vercel Cron） | `Authorization: Bearer ${CRON_SECRET}` |
 
+
 ### AI アドバイザー
 
 | 項目 | 内容 |
@@ -128,6 +129,12 @@ sequenceDiagram
 | 補助 | 週間不動産ニュースなど一部質問は専用ロジック（外部取得） |
 | フォールバック | キー未設定・API 失敗時は、登録データに基づくルールベース回答（画面上に理由を注記） |
 
+
+### 物件ごとの月別収支
+
+| `GET` | `/api/properties/{id}/monthly-summary?year=2026` | 物件ごとの月別収支（1年分） | ログイン必須 |
+
+```
 GET /api/properties/{id}/monthly-summary?year=2026
 
 200 OK
@@ -144,7 +151,8 @@ GET /api/properties/{id}/monthly-summary?year=2026
 
 401 ログインしていない
 404 物件が存在しない、または他のユーザーの物件
-400 year が数値でない、または範囲外
+400 year が数値でない、または範囲外（2000〜2100 以外）
+```
 
 ---
 
