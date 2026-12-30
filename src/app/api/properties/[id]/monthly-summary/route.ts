@@ -1,4 +1,5 @@
 import { getSessionUserId } from "@/lib/auth/session";
+import { getPropertyYearRecords } from "@/lib/queries/property-monthly-summary";
 import { NextResponse } from "next/server";
 
 //params...URLから届いた動的な値をまとめたオブジェクト。フォルダが [id]/[year] のように複数あると{ id: "67", year: "2026" }
@@ -22,5 +23,19 @@ export async function GET(req:Request,{params}:Context){
         return NextResponse.json({error:"yearが不正です"},{status:400});
     }
     const{id}=await params;
-    return NextResponse.json({userId,id,year});
+    if(!/^\d{1,18}$/.test(id)){
+        return NextResponse.json({error:"物件が見つかりません"},{status:404})
+    }
+
+    const records=await getPropertyYearRecords(userId,BigInt(id),year);
+    //➀recordsがnullなら404を返す
+    if(!records){
+        return NextResponse.json({error:"レコードが存在しません"},{status:404})
+    }
+
+    return NextResponse.json({
+        name:records.property.name,
+        income:records.incomes.length,
+        payment:records.payments.length,
+    });
 }
